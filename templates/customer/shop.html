@@ -130,7 +130,7 @@
           {% for product in products %}
           <article class="product-card reveal">
             <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="product-image-wrap">
-              <img src="{{ url_for('static', filename='images/' + product.image_url) }}"
+              <img src="{{ url_for('static', filename='images/' + product.image_url) }}?v=5"
                    alt="{{ product.name }}" loading="lazy" />
               <span class="product-cat-pill">{{ product.category_name }}</span>
               {% if product.stock_quantity <= 0 %}

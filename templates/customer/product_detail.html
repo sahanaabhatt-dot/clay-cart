@@ -22,7 +22,7 @@
       <!-- Image Gallery with Zoom Lightbox -->
       <div>
         <div class="detail-image-box" id="pdLightboxTrigger" role="button" tabindex="0" aria-label="View larger image of {{ product.name }}">
-          <img src="{{ url_for('static', filename='images/' + product.image_url) }}" alt="{{ product.name }}" />
+          <img src="{{ url_for('static', filename='images/' + product.image_url) }}?v=5" alt="{{ product.name }}" />
           <span class="product-cat-pill">{{ product.category_name }}</span>
           <span class="pd-zoom-hint" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -244,7 +244,7 @@
         {% for rel in related_products %}
         <article class="product-card reveal">
           <a href="{{ url_for('customer.product_detail', product_id=rel.id) }}" class="product-image-wrap">
-            <img src="{{ url_for('static', filename='images/' + rel.image_url) }}" alt="{{ rel.name }}" loading="lazy" />
+            <img src="{{ url_for('static', filename='images/' + rel.image_url) }}?v=5" alt="{{ rel.name }}" loading="lazy" />
             <span class="product-cat-pill">{{ rel.category_name }}</span>
             <span class="product-quick-view" aria-hidden="true">View Details</span>
           </a>
@@ -282,7 +282,7 @@
 <!-- Image Zoom Lightbox Modal -->
 <div class="pd-lightbox" id="pdLightbox" role="dialog" aria-modal="true" aria-label="Enlarged product image">
   <button type="button" class="pd-lightbox-close" id="pdLightboxClose" aria-label="Close zoom view">&times;</button>
-  <img src="{{ url_for('static', filename='images/' + product.image_url) }}" alt="{{ product.name }}" class="pd-lightbox-img" />
+  <img src="{{ url_for('static', filename='images/' + product.image_url) }}?v=5" alt="{{ product.name }}" class="pd-lightbox-img" />
 </div>
 
 <script>
