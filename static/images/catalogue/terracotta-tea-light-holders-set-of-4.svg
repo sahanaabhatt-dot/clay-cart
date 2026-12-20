@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+  <defs>
+    <linearGradient id="g85340" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0EDE8"/>
+      <stop offset="100%" stop-color="#E0D8CC"/>
+    </linearGradient>
+    <radialGradient id="hlg85340" cx="35%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vgg85340" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B09070"/>
+      <stop offset="50%" stop-color="#887050"/>
+      <stop offset="100%" stop-color="#504030"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="240" height="290" fill="url(#g85340)"/>
+  <polygon points="10,10 60,0 80,50 20,55" fill="#F0EDE8" opacity="0.3"/><polygon points="200,230 240,210 250,260 210,270" fill="#E0D8CC" opacity="0.3"/>
+
+  <!-- vessel body -->
+  <path d="M 42,170 Q 44,138 52,122 Q 72,98 120,94 Q 168,98 188,122 Q 196,138 198,170 Q 190,185 120,190 Q 50,185 42,170 Z" fill="url(#vgg85340)" stroke="#504030" stroke-width="1.5"/>
+  <!-- highlight -->
+  <path d="M 42,170 Q 44,138 52,122 Q 72,98 120,94 Q 168,98 188,122 Q 196,138 198,170 Q 190,185 120,190 Q 50,185 42,170 Z" fill="url(#hlg85340)"/>
+  
+
+  <!-- decorative band -->
+  <rect x="58" y="104" width="124" height="8" rx="2" fill="#887050" opacity="0.35"/>
+  
+  <path d="M 55,145 Q 120,152 185,145" stroke="#504030" stroke-width="1.4" fill="none" opacity="0.4"/>
+
+  <!-- label area -->
+  <rect x="20" y="238" width="200" height="46" rx="8" fill="white" opacity="0.62"/>
+  
+  <text x="120" y="248" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#201808" font-weight="600">Terracotta Tea-Light</text>
+  <text x="120" y="261" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#201808" font-weight="600">Holders (Set of 4)</text>
+</svg>

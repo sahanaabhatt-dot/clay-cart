@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}My Account — CLAY CART{% endblock %}
+
+{% block extra_css %}
+<style>
+  .address-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    background: var(--color-bg);
+  }
+
+  .address-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .address-label-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    margin-right: 6px;
+  }
+
+  .address-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .address-edit-form {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .address-edit-form.open {
+    display: block;
+  }
+
+  .section-card {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .section-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--color-dark);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .section-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--color-dark);
+    margin: 24px 0 14px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <span>My Account</span>
+    </div>
+    <h1>My Account</h1>
+    <p>Manage your profile, delivery addresses and password.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width: 900px; display: flex; flex-direction: column; gap: 24px;">
+
+    <!-- Profile Details -->
+    <div class="section-card">
+      <h2>Profile Details</h2>
+      <form method="post" class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-control" name="full_name" value="{{ customer.full_name }}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" name="email" value="{{ customer.email }}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-control" name="phone" maxlength="10" value="{{ customer.phone }}" required />
+        </div>
+        <div style="align-self: end;">
+          <button class="btn btn-primary" type="submit">Save Profile</button>
+        </div>
+      </form>
+      <p style="margin-top: 14px;">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.my_orders') }}">View My Orders</a>
+      </p>
+    </div>
+
+    <!-- Saved Addresses -->
+    <div class="section-card">
+      <h2>Saved Addresses</h2>
+
+      {% if addresses %}
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px;">
+          {% for a in addresses %}
+          <div class="address-card">
+            <div class="address-card-header">
+              <div>
+                <span class="address-label-pill">{{ a.label }}</span>
+                <strong>{{ a.recipient }}</strong>
+                <p style="margin-top: 6px; font-size: 0.9rem; color: var(--color-dark-muted);">
+                  {{ a.address }}, {{ a.city }}, {{ a.state }} — {{ a.pincode }}
+                </p>
+                <p style="font-size: 0.88rem; color: var(--color-dark-muted);">📞 {{ a.phone }}</p>
+              </div>
+              <div class="address-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  onclick="toggleEditForm(this, 'edit-form-{{ a.id }}')"
+                  data-address-id="{{ a.id }}"
+                >Edit</button>
+                <form
+                  method="post"
+                  action="{{ url_for('customer.account_address_delete', address_id=a.id) }}"
+                  onsubmit="return confirm('Delete this saved address?')"
+                  style="display: inline;"
+                >
+                  <button class="btn btn-danger-outline btn-sm" type="submit">Delete</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Edit form (hidden by default) -->
+            <div class="address-edit-form" id="edit-form-{{ a.id }}">
+              <form method="post" action="{{ url_for('customer.account_address_save') }}" class="form-grid-2">
+                <input type="hidden" name="address_id" value="{{ a.id }}" />
+
+                <div class="form-group">
+                  <label class="form-label">Label</label>
+                  <select class="form-control" name="label">
+                    <option {% if a.label == 'Home' %}selected{% endif %}>Home</option>
+                    <option {% if a.label == 'Work' %}selected{% endif %}>Work</option>
+                    <option {% if a.label == 'Other' %}selected{% endif %}>Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Recipient Name</label>
+                  <input class="form-control" name="recipient" value="{{ a.recipient }}" required />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Phone</label>
+                  <input class="form-control" name="phone" value="{{ a.phone }}" maxlength="10" required />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">PIN Code</label>
+                  <input class="form-control" name="pincode" value="{{ a.pincode }}" maxlength="6" required />
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Street Address</label>
+                  <textarea class="form-control" name="address" rows="2" required>{{ a.address }}</textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">City</label>
+                  <input class="form-control" name="city" value="{{ a.city }}" required />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">State</label>
+                  <input class="form-control" name="state" value="{{ a.state }}" required />
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <button class="btn btn-primary btn-sm" type="submit">Update Address</button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    onclick="toggleEditForm(null, 'edit-form-{{ a.id }}')"
+                  >Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--color-dark-muted); margin-bottom: 20px;">You have not saved any delivery addresses yet.</p>
+      {% endif %}
+
+      <!-- Add New Address -->
+      <h3>Add a New Address</h3>
+      <form method="post" action="{{ url_for('customer.account_address_save') }}" class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Address Label</label>
+          <select class="form-control" name="label">
+            <option>Home</option>
+            <option>Work</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Recipient Name</label>
+          <input class="form-control" name="recipient" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-control" name="phone" maxlength="10" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">PIN Code</label>
+          <input class="form-control" name="pincode" maxlength="6" required />
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label">Street Address</label>
+          <textarea class="form-control" name="address" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input class="form-control" name="city" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">State</label>
+          <input class="form-control" name="state" required />
+        </div>
+
+        <div>
+          <button class="btn btn-primary" type="submit">Save Address</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Change Password -->
+    <div class="section-card">
+      <h2>Change Password</h2>
+      <form method="post" action="{{ url_for('customer.account_password') }}" class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Current Password</label>
+          <input class="form-control" type="password" name="current_password" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">New Password <span style="font-weight:400;color:var(--color-dark-muted);">(min. 8 characters)</span></label>
+          <input class="form-control" type="password" name="new_password" minlength="8" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input class="form-control" type="password" name="confirm_password" minlength="8" required />
+        </div>
+
+        <div style="align-self: end;">
+          <button class="btn btn-primary" type="submit">Update Password</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+{% block extra_js %}
+<script>
+function toggleEditForm(triggerBtn, formId) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  const isOpen = form.classList.contains('open');
+  // Close any other open edit forms first
+  document.querySelectorAll('.address-edit-form.open').forEach(function (el) {
+    el.classList.remove('open');
+  });
+  if (!isOpen) {
+    form.classList.add('open');
+    if (triggerBtn) {
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+}
+</script>
+{% endblock %}
+
+{% endblock %}

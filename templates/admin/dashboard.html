@@ -1,0 +1,172 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Admin Dashboard — CLAY CART{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>Dashboard Overview</h1>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Monitor pottery inventory, categories, and customer orders.</p>
+  </div>
+  <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary btn-sm">+ Add New Product</a>
+</div>
+
+<!-- Overview Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div>
+      <div class="stat-card-label">Total Products</div>
+      <div class="stat-card-value">{{ stats.total_products }}</div>
+    </div>
+    <div class="stat-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div>
+      <div class="stat-card-label">Total Categories</div>
+      <div class="stat-card-value">{{ stats.total_categories }}</div>
+    </div>
+    <div class="stat-icon" style="background-color: var(--color-accent-light); color: var(--color-accent);" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div>
+      <div class="stat-card-label">Total Orders</div>
+      <div class="stat-card-value">{{ stats.total_orders }}</div>
+    </div>
+    <div class="stat-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div>
+      <div class="stat-card-label">Low Stock Products</div>
+      <div class="stat-card-value" style="color: var(--color-warning);">{{ stats.low_stock_count }}</div>
+    </div>
+    <div class="stat-icon" style="background-color: var(--color-warning-bg); color: var(--color-warning);" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="admin-grid-2">
+  <!-- Recent Orders Table -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2>Recent Orders</h2>
+      <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong>#CC-{{ "%05d"|format(order.id) }}</strong></td>
+            <td>{{ order.customer_name }}</td>
+            <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+            <td><span class="status-pill status-{{ order.order_status|lower }}">{{ order.order_status }}</span></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="text-align:center; color: var(--color-dark-muted);">No orders placed yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Low-Stock Alerts & Order Status Overview -->
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h2>Low-Stock Alerts</h2>
+        <a href="{{ url_for('admin.inventory') }}" class="btn btn-secondary btn-sm">Manage Stock</a>
+      </div>
+      {% if low_stock_products %}
+      <ul style="display: flex; flex-direction: column; gap: 10px;">
+        {% for item in low_stock_products %}
+        <li style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background-color: var(--color-warning-bg); border-radius: var(--radius-sm);">
+          <div>
+            <strong style="font-size: 0.9rem;">{{ item.name }}</strong>
+            <div style="font-size: 0.78rem; color: var(--color-dark-muted);">ID #{{ item.id }}</div>
+          </div>
+          <span class="stock-badge {% if item.stock_quantity == 0 %}stock-out{% else %}stock-low{% endif %}">
+            {{ item.stock_quantity }} left
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p style="color: var(--color-dark-muted); font-size: 0.9rem;">All products have healthy stock levels.</p>
+      {% endif %}
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h2>Order Status Overview</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        {% for status_name, count in order_status_counts.items() %}
+        <div style="padding: 12px; background-color: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm);">
+          <div style="font-size: 0.8rem; color: var(--color-dark-muted);">{{ status_name }}</div>
+          <strong style="font-size: 1.3rem;">{{ count }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Product Inventory Summary -->
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2>Product Inventory Summary</h2>
+    <a href="{{ url_for('admin.products') }}" class="btn btn-secondary btn-sm">All Products</a>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Available Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in inventory_summary %}
+        <tr>
+          <td>#{{ p.id }}</td>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>{{ p.category_name }}</td>
+          <td>₹{{ "%.2f"|format(p.price) }}</td>
+          <td>
+            {% if p.stock_quantity > 10 %}
+              <span class="stock-badge stock-in">{{ p.stock_quantity }} units</span>
+            {% elif p.stock_quantity > 0 %}
+              <span class="stock-badge stock-low">{{ p.stock_quantity }} units</span>
+            {% else %}
+              <span class="stock-badge stock-out">Out of Stock</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Manage Categories — CLAY CART Admin{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>Category Management</h1>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Organize clay creations into traditional categories.</p>
+  </div>
+</div>
+
+<div class="admin-grid-2 admin-grid-cat">
+  <!-- Add / Edit Category Form -->
+  <div class="admin-card">
+    <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 16px;">
+      {{ 'Edit Category' if edit_cat else 'Add Category' }}
+    </h2>
+
+    <form action="{{ url_for('admin.edit_category', category_id=edit_cat.id) if edit_cat else url_for('admin.categories') }}" method="post">
+      <div class="form-group">
+        <label class="form-label" for="catName">Category Name *</label>
+        <input type="text" id="catName" name="name" class="form-control" value="{{ edit_cat.name if edit_cat else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="catDesc">Category Description *</label>
+        <textarea id="catDesc" name="description" rows="3" class="form-control" required>{{ edit_cat.description if edit_cat else '' }}</textarea>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button type="submit" class="btn btn-primary">{{ 'Update Category' if edit_cat else 'Add Category' }}</button>
+        {% if edit_cat %}
+          <a href="{{ url_for('admin.categories') }}" class="btn btn-secondary">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Category Listing Table -->
+  <div class="admin-card">
+    <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 16px;">All Categories</h2>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Category Name</th>
+            <th>Description</th>
+            <th>Products</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+          <tr>
+            <td>#{{ cat.id }}</td>
+            <td><strong>{{ cat.name }}</strong></td>
+            <td style="font-size: 0.85rem; color: var(--color-dark-muted);">{{ cat.description }}</td>
+            <td>{{ cat.product_count }}</td>
+            <td>
+              <div style="display: flex; gap: 8px;">
+                <a href="{{ url_for('admin.edit_category', category_id=cat.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                <form action="{{ url_for('admin.delete_category', category_id=cat.id) }}" method="post" onsubmit="return confirm('Delete category {{ cat.name }}?');">
+                  <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

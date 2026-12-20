@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}My Orders — CLAY CART{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <span>My Orders</span>
+    </div>
+    <h1>My Pottery Orders</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    {% if orders %}
+    <div style="display:flex; flex-direction:column; gap:22px;">
+      {% for order in orders %}
+      <div class="card-box" style="padding:0; overflow:hidden;">
+
+        <!-- Order header -->
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+                    gap:12px; padding:18px 24px; background:var(--color-secondary);
+                    border-bottom:1px solid var(--color-border);">
+          <div>
+            <strong style="font-family:var(--font-display); font-size:1.08rem;">
+              Order #CC-{{ "%05d"|format(order.id) }}
+            </strong>
+            <span style="color:var(--color-dark-muted); font-size:0.84rem; margin-left:12px;">
+              {{ order.created_at }}
+            </span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            {% if order.order_status == 'Delivered' or order.order_status == 'Shipped' %}
+              <span class="stock-badge stock-in">{{ order.order_status }}</span>
+            {% elif order.order_status == 'Cancelled' %}
+              <span class="stock-badge stock-out">{{ order.order_status }}</span>
+            {% else %}
+              <span class="stock-badge stock-low">{{ order.order_status }}</span>
+            {% endif %}
+            {% if order.payment_status == 'Paid' %}
+              <span class="stock-badge stock-in">Paid</span>
+            {% elif order.payment_status == 'Demo Only' %}
+              <span class="stock-badge stock-low">Demo Payment</span>
+            {% else %}
+              <span class="stock-badge stock-low">Payment: {{ order.payment_status }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Order items -->
+        <div style="padding:16px 24px; border-bottom:1px solid var(--color-border);">
+          {% if order.items %}
+          <table style="width:100%; font-size:0.9rem; border-collapse:collapse;">
+            <thead>
+              <tr style="color:var(--color-dark-muted); font-size:0.78rem; text-transform:uppercase;
+                         letter-spacing:0.06em; border-bottom:1px solid var(--color-border);">
+                <th style="text-align:left; padding:0 0 8px;">Product</th>
+                <th style="text-align:center; padding:0 0 8px;">Qty</th>
+                <th style="text-align:right; padding:0 0 8px;">Price</th>
+                <th style="text-align:right; padding:0 0 8px;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items %}
+              <tr style="border-bottom:1px dashed var(--color-border);">
+                <td style="padding:10px 0; font-weight:600; font-family:var(--font-display);">{{ item.product_name }}</td>
+                <td style="text-align:center; padding:10px 0; color:var(--color-dark-muted);">× {{ item.quantity }}</td>
+                <td style="text-align:right; padding:10px 0; color:var(--color-dark-muted);">₹{{ "{:,.0f}".format(item.unit_price) }}</td>
+                <td style="text-align:right; padding:10px 0; font-weight:700; color:var(--color-primary);">
+                  ₹{{ "{:,.0f}".format(item.unit_price * item.quantity) }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p style="color:var(--color-dark-muted); font-size:0.88rem;">Item details not available.</p>
+          {% endif %}
+        </div>
+
+        <!-- Order footer -->
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+                    gap:12px; padding:16px 24px;">
+          <div style="font-size:0.88rem; color:var(--color-dark-muted);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 style="vertical-align:-2px; margin-right:4px;">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            {{ order.customer_name }}, {{ order.city }}, {{ order.state }} – {{ order.pincode }}
+          </div>
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <span style="font-size:1.15rem; font-weight:700; color:var(--color-primary);">
+              Total: ₹{{ "{:,.2f}".format(order.total_amount) }}
+            </span>
+            {% if order.order_status == 'Pending' %}
+            <form method="post" action="{{ url_for('customer.cancel_order', order_id=order.id) }}"
+                  onsubmit="return confirm('Cancel this order? This cannot be undone.');">
+              <button type="submit" class="btn btn-danger-outline btn-sm">Cancel Order</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div style="font-size:3.5rem; margin-bottom:16px;">📦</div>
+      <h3>No orders placed yet</h3>
+      <p>Once you place an order, you can track its status and see your items right here.</p>
+      <a href="{{ url_for('customer.shop') }}" class="btn btn-primary">Start Shopping</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

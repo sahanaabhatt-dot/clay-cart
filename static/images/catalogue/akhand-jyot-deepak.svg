@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+  <defs>
+    <linearGradient id="g68828" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F9EDE0"/>
+      <stop offset="100%" stop-color="#F0D9C0"/>
+    </linearGradient>
+    <radialGradient id="hlg68828" cx="35%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vgg68828" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D9896A"/>
+      <stop offset="50%" stop-color="#C06845"/>
+      <stop offset="100%" stop-color="#8B3E20"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="240" height="290" fill="url(#g68828)"/>
+  <circle cx="20" cy="20" r="40" fill="#F9EDE0" opacity="0.4"/><circle cx="220" cy="260" r="50" fill="#F0D9C0" opacity="0.35"/>
+
+  <!-- vessel body -->
+  <path d="M 72,185 Q 65,165 70,148 Q 80,128 120,122 Q 160,128 170,148 Q 175,165 168,185 Q 155,195 120,198 Q 85,195 72,185 Z" fill="url(#vgg68828)" stroke="#8B3E20" stroke-width="1.5"/>
+  <!-- highlight -->
+  <path d="M 72,185 Q 65,165 70,148 Q 80,128 120,122 Q 160,128 170,148 Q 175,165 168,185 Q 155,195 120,198 Q 85,195 72,185 Z" fill="url(#hlg68828)"/>
+  
+
+  <!-- decorative band -->
+  <path d="M 62,108 Q 90,100 120,108 Q 150,116 178,108" stroke="#B65E3C" stroke-width="3" fill="none" opacity="0.5"/>
+  
+  <path d="M 80,160 Q 120,166 160,160" stroke="#8B3E20" stroke-width="1.4" fill="none" opacity="0.4"/>
+  <path d="M 108,122 L 112,88 L 120,78 L 128,88 L 132,122" stroke="#8B3E20" stroke-width="1.4" fill="none" opacity="0.4"/>
+
+  <!-- label area -->
+  <rect x="20" y="238" width="200" height="46" rx="8" fill="white" opacity="0.62"/>
+  
+  <text x="120" y="248" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#4A3026" font-weight="600">Akhand Jyot Deepak</text>
+</svg>

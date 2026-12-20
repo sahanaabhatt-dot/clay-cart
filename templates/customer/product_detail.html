@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — CLAY CART{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <a href="{{ url_for('customer.shop') }}">Shop</a>
+      <span>/</span>
+      <a href="{{ url_for('customer.shop', category=product.category_id) }}">{{ product.category_name }}</a>
+      <span>/</span>
+      <span>{{ product.name }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="product-detail-grid">
+      <div class="detail-image-box">
+        <img src="{{ url_for('static', filename='images/' + product.image_url) }}" alt="{{ product.name }}" />
+      </div>
+
+      <div class="detail-info-card">
+        <span class="section-eyebrow">{{ product.category_name }}</span>
+        <h1 style="font-family: var(--font-display); font-size: clamp(1.7rem, 2.8vw, 2.2rem); line-height: 1.2;">
+          {{ product.name }}
+        </h1>
+
+        <div class="detail-price">₹{{ "{:,.0f}".format(product.price) }}</div>
+
+        <div style="margin-bottom: 16px;">
+          {% if product.stock_quantity > 10 %}
+            <span class="stock-badge stock-in">In Stock — {{ product.stock_quantity }} units ready to ship</span>
+          {% elif product.stock_quantity > 0 %}
+            <span class="stock-badge stock-low">Low Stock — Only {{ product.stock_quantity }} units left</span>
+          {% else %}
+            <span class="stock-badge stock-out">Currently Out of Stock</span>
+          {% endif %}
+        </div>
+
+        <p style="color: var(--color-dark-muted); line-height: 1.7;">
+          {{ product.description }}
+        </p>
+
+        <div class="detail-specs">
+          <div class="spec-item">
+            <span>Clay / Product Type</span>
+            <strong>{{ product.clay_type or 'Natural Red Terracotta' }}</strong>
+          </div>
+          <div class="spec-item">
+            <span>Category</span>
+            <strong>{{ product.category_name }}</strong>
+          </div>
+          <div class="spec-item">
+            <span>Craft Method</span>
+            <strong>Hand-thrown &amp; Kiln Fired</strong>
+          </div>
+          <div class="spec-item">
+            <span>Care &amp; Safety</span>
+            <strong>100% Lead-Free &amp; Eco-Safe</strong>
+          </div>
+        </div>
+
+        {% if product.stock_quantity > 0 %}
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px;">
+          <div>
+            <label for="detailQtyInput" style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:6px; text-transform:uppercase; color:var(--color-dark-muted);">Quantity</label>
+            <div class="qty-selector">
+              <button type="button" class="qty-btn" id="detailQtyDec" aria-label="Decrease quantity">-</button>
+              <input
+                type="number"
+                id="detailQtyInput"
+                class="qty-input"
+                value="1"
+                min="1"
+                max="{{ product.stock_quantity }}"
+                data-max-stock="{{ product.stock_quantity }}"
+                readonly
+              />
+              <button type="button" class="qty-btn" id="detailQtyInc" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; flex:1 1 260px; padding-top:22px;">
+            <button
+              type="button"
+              class="btn btn-secondary btn-lg js-add-to-cart"
+              data-product-id="{{ product.id }}"
+              data-qty-input="detailQtyInput"
+            >Add to Cart</button>
+            <form method="post" action="{{ url_for('customer.buy_now', product_id=product.id) }}">
+              <input type="hidden" name="quantity" id="buyNowQty" value="1">
+              <button type="submit" class="btn btn-primary btn-lg">Buy Now</button>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning" style="margin-top: 22px;">
+          <span>This handcrafted item is currently out of stock. Check back soon or explore similar pottery below.</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if related_products %}
+    <div style="margin-top: 72px;">
+      <div class="section-header" style="margin-bottom: 32px;">
+        <span class="section-eyebrow">You May Also Like</span>
+        <h2 class="section-title">Related Clay Creations</h2>
+      </div>
+
+      <div class="products-grid">
+        {% for rel in related_products %}
+        <article class="product-card">
+          <a href="{{ url_for('customer.product_detail', product_id=rel.id) }}" class="product-image-wrap">
+            <img src="{{ url_for('static', filename='images/' + rel.image_url) }}" alt="{{ rel.name }}" />
+            <span class="product-cat-pill">{{ rel.category_name }}</span>
+          </a>
+          <div class="product-body">
+            <a href="{{ url_for('customer.product_detail', product_id=rel.id) }}" class="product-title">{{ rel.name }}</a>
+            <div class="product-meta-row">
+              <span class="product-price">₹{{ "{:,.0f}".format(rel.price) }}</span>
+              {% if rel.stock_quantity > 0 %}
+                <span class="stock-badge stock-in">In Stock</span>
+              {% else %}
+                <span class="stock-badge stock-out">Out of Stock</span>
+              {% endif %}
+            </div>
+            <div class="product-actions">
+              <a href="{{ url_for('customer.product_detail', product_id=rel.id) }}" class="btn btn-secondary btn-sm">View Details</a>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm js-add-to-cart"
+                data-product-id="{{ rel.id }}"
+                {% if rel.stock_quantity <= 0 %}disabled{% endif %}
+              >
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const qty = document.getElementById('detailQtyInput');
+  const buyQty = document.getElementById('buyNowQty');
+  if (qty && buyQty) {
+    const sync = () => { buyQty.value = qty.value || '1'; };
+    sync();
+    document.getElementById('detailQtyInc')?.addEventListener('click', sync);
+    document.getElementById('detailQtyDec')?.addEventListener('click', sync);
+  }
+});
+</script>
+{% endblock %}

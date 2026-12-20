@@ -1,0 +1,70 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Order Management — CLAY CART Admin{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>Order Management</h1>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Review customer orders and update fulfillment or payment statuses.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer Name</th>
+          <th>Order Date</th>
+          <th>Product Details</th>
+          <th>Total Amount</th>
+          <th>Payment Status</th>
+          <th>Order Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#CC-{{ "%05d"|format(order.id) }}</strong></td>
+          <td>
+            <strong>{{ order.customer_name }}</strong>
+            <div style="font-size: 0.78rem; color: var(--color-dark-muted);">{{ order.city }}, {{ order.state }} ({{ order.phone }})</div>
+          </td>
+          <td style="font-size: 0.85rem;">{{ order.created_at }}</td>
+          <td style="font-size: 0.84rem; max-width: 240px;">
+            {% for item in order['items'] %}
+              <div>{{ item.product_name }} &times; {{ item.quantity }}</div>
+            {% endfor %}
+          </td>
+          <td><strong>₹{{ "%.2f"|format(order.total_amount) }}</strong></td>
+          <td>
+            <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="post" style="display: flex; flex-direction: column; gap: 6px;">
+              <select name="payment_status" class="form-control" style="padding: 6px 10px; font-size: 0.84rem;">
+                {% for ps in ['Pending', 'Paid', 'Failed', 'Refunded'] %}
+                  <option value="{{ ps }}" {% if order.payment_status == ps %}selected{% endif %}>{{ ps }}</option>
+                {% endfor %}
+              </select>
+          </td>
+          <td>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <select name="order_status" class="form-control" style="padding: 6px 10px; font-size: 0.84rem;">
+                  {% for os in ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'] %}
+                    <option value="{{ os }}" {% if order.order_status == os %}selected{% endif %}>{{ os }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 32px; color: var(--color-dark-muted);">No customer orders yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

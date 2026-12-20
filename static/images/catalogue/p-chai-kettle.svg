@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FDF0E8"/>
+    <stop offset="100%" stop-color="#F5DEC8"/>
+  </linearGradient>
+  <radialGradient id="shine" cx="30%" cy="25%" r="65%">
+    <stop offset="0%" stop-color="white" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="body_g" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#E8926A"/>
+    <stop offset="55%" stop-color="#C8622A"/>
+    <stop offset="100%" stop-color="#A04818"/>
+  </radialGradient>
+  
+</defs>
+<rect width="240" height="290" fill="url(#bg)"/>
+
+  <ellipse cx="120" cy="218" rx="30" ry="8" fill="#6B2E0A" opacity="0.15"/>
+  <!-- tapered cup -->
+  <path d="M 92,215 Q 90,185 95,165 Q 100,145 108,138 L 132,138 Q 140,145 145,165 Q 150,185 148,215 Z"
+    fill="url(#body_g)" stroke="#A04818" stroke-width="1.2"/>
+  <path d="M 92,215 Q 90,185 95,165 Q 100,145 108,138 L 132,138 Q 140,145 145,165 Q 150,185 148,215 Z"
+    fill="url(#shine)"/>
+  <!-- rim -->
+  <ellipse cx="120" cy="138" rx="24" ry="7" fill="#D4875A"/>
+  <!-- tea inside -->
+  <ellipse cx="120" cy="142" rx="20" ry="5" fill="#A05828" opacity="0.6"/>
+  <!-- steam -->
+  <path d="M 112,130 Q 108,118 112,106" stroke="white" stroke-width="1.5" fill="none" opacity="0.5"/>
+  <path d="M 120,128 Q 116,116 120,104" stroke="white" stroke-width="1.5" fill="none" opacity="0.5"/>
+  <path d="M 128,130 Q 124,118 128,106" stroke="white" stroke-width="1.5" fill="none" opacity="0.5"/>
+  <!-- band -->
+  <path d="M 94,175 Q 120,180 146,175" stroke="#6B2E0A" stroke-width="1.5" fill="none" opacity="0.35"/>
+<rect x="16" y="237" width="208" height="50" rx="8" fill="white" opacity="0.75"/>
+<text x="120" y="252" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="600" fill="#5A2D0C">Mitti Chai Kettle</text>
+</svg>

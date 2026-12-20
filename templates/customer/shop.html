@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Shop Handmade Pottery — CLAY CART{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <span>Shop</span>
+    </div>
+    <h1>Handcrafted Clay Collection</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="shop-layout">
+
+      <!-- ── Sidebar Filters ─────────────────────────────── -->
+      <aside class="filter-panel">
+        <form action="{{ url_for('customer.shop') }}" method="get" id="shopFilterForm">
+
+          <div class="filter-group">
+            <label for="searchInput">Search Pottery</label>
+            <input type="text" id="searchInput" name="q" class="form-control"
+              placeholder="e.g., Matka, Handi, Diya..."
+              value="{{ search_query }}" />
+          </div>
+
+          <div class="filter-group">
+            <label>Category</label>
+            <div class="filter-cat-list">
+              <a href="{{ url_for('customer.shop', q=search_query, min_price=min_price, max_price=max_price, sort=sort_by, availability=availability) }}"
+                class="filter-cat-btn {% if not selected_category %}active{% endif %}">
+                <span>All Categories</span>
+              </a>
+              {% for cat in categories %}
+              <a href="{{ url_for('customer.shop', category=cat.id, q=search_query, min_price=min_price, max_price=max_price, sort=sort_by, availability=availability) }}"
+                class="filter-cat-btn {% if selected_category == cat.id %}active{% endif %}">
+                <span>{{ cat.name }}</span>
+                <small>{{ cat.product_count }}</small>
+              </a>
+              {% endfor %}
+            </div>
+            {% if selected_category %}
+              <input type="hidden" name="category" value="{{ selected_category }}" />
+            {% endif %}
+          </div>
+
+          <div class="filter-group">
+            <label>Price Range (₹)</label>
+            <div class="form-grid-2">
+              <input type="number" name="min_price" class="form-control" placeholder="Min ₹" min="0" value="{{ min_price }}" />
+              <input type="number" name="max_price" class="form-control" placeholder="Max ₹" min="0" value="{{ max_price }}" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="availabilitySelect">Availability</label>
+            <select name="availability" id="availabilitySelect" class="form-control">
+              <option value="all"           {% if availability == 'all' %}selected{% endif %}>All products</option>
+              <option value="in_stock"      {% if availability == 'in_stock' %}selected{% endif %}>In stock only</option>
+              <option value="out_of_stock"  {% if availability == 'out_of_stock' %}selected{% endif %}>Out of stock</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sortSelect">Sort By</label>
+            <select name="sort" id="sortSelect" class="form-control">
+              <option value="newest"     {% if sort_by == 'newest' %}selected{% endif %}>Recommended / Newest</option>
+              <option value="price_asc"  {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-block btn-sm">Apply Filters</button>
+            <a href="{{ url_for('customer.shop') }}" class="btn btn-secondary btn-sm">Reset</a>
+          </div>
+        </form>
+      </aside>
+
+      <!-- ── Product Grid ─────────────────────────────────── -->
+      <div>
+        <div class="shop-toolbar">
+          <p style="color:var(--color-dark-muted); font-size:0.94rem;">
+            Showing
+            <strong>{{ products|length }}</strong> of
+            <strong>{{ total_products }}</strong>
+            handcrafted product{% if total_products != 1 %}s{% endif %}
+            {% if search_query %} for "<strong>{{ search_query }}</strong>"{% endif %}
+          </p>
+        </div>
+
+        {% if products %}
+        <div class="products-grid products-grid-3">
+          {% for product in products %}
+          <article class="product-card">
+            <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="product-image-wrap">
+              <img src="{{ url_for('static', filename='images/' + product.image_url) }}"
+                   alt="{{ product.name }}" loading="lazy" />
+              <span class="product-cat-pill">{{ product.category_name }}</span>
+            </a>
+            <div class="product-body">
+              <a href="{{ url_for('customer.product_detail', product_id=product.id) }}"
+                 class="product-title">{{ product.name }}</a>
+              <p class="product-desc-short">{{ product.description }}</p>
+
+              <div class="product-meta-row">
+                <span class="product-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                {% if product.stock_quantity > 10 %}
+                  <span class="stock-badge stock-in">In Stock</span>
+                {% elif product.stock_quantity > 0 %}
+                  <span class="stock-badge stock-low">Only {{ product.stock_quantity }} left</span>
+                {% else %}
+                  <span class="stock-badge stock-out">Out of Stock</span>
+                {% endif %}
+              </div>
+
+              <div class="product-actions">
+                <button type="button"
+                  class="btn btn-secondary btn-sm js-add-to-cart"
+                  data-product-id="{{ product.id }}"
+                  {% if product.stock_quantity <= 0 %}disabled{% endif %}>
+                  Add to Cart
+                </button>
+                <form method="post"
+                  action="{{ url_for('customer.buy_now', product_id=product.id) }}"
+                  style="display:contents;">
+                  <button type="submit" class="btn btn-primary btn-sm"
+                    {% if product.stock_quantity <= 0 %}disabled{% endif %}>
+                    Buy Now
+                  </button>
+                </form>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <!-- ── Pagination ─────────────────────────────── -->
+        {% if total_pages > 1 %}
+        <nav style="display:flex; align-items:center; justify-content:center; gap:8px;
+                    margin-top:40px; flex-wrap:wrap;" aria-label="Shop pages">
+
+          {% if page > 1 %}
+          <a href="{{ url_for('customer.shop', page=page-1, category=selected_category, q=search_query,
+                     min_price=min_price, max_price=max_price, sort=sort_by, availability=availability) }}"
+             class="btn btn-secondary btn-sm">← Prev</a>
+          {% else %}
+          <button class="btn btn-secondary btn-sm" disabled>← Prev</button>
+          {% endif %}
+
+          {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+              <span class="btn btn-primary btn-sm" style="pointer-events:none;">{{ p }}</span>
+            {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+              <a href="{{ url_for('customer.shop', page=p, category=selected_category, q=search_query,
+                         min_price=min_price, max_price=max_price, sort=sort_by, availability=availability) }}"
+                 class="btn btn-secondary btn-sm">{{ p }}</a>
+            {% elif p == page - 3 or p == page + 3 %}
+              <span style="color:var(--color-dark-muted);">…</span>
+            {% endif %}
+          {% endfor %}
+
+          {% if page < total_pages %}
+          <a href="{{ url_for('customer.shop', page=page+1, category=selected_category, q=search_query,
+                     min_price=min_price, max_price=max_price, sort=sort_by, availability=availability) }}"
+             class="btn btn-secondary btn-sm">Next →</a>
+          {% else %}
+          <button class="btn btn-secondary btn-sm" disabled>Next →</button>
+          {% endif %}
+
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+          <h3>No pottery creations matched your search</h3>
+          <p>Try clearing some filters or searching for another clay item like "Matka", "Handi", or "Diya".</p>
+          <a href="{{ url_for('customer.shop') }}" class="btn btn-primary">Explore All Products</a>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+  <defs>
+    <linearGradient id="g44641" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8ECE0"/>
+      <stop offset="100%" stop-color="#ECDCC4"/>
+    </linearGradient>
+    <radialGradient id="hlg44641" cx="35%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vgg44641" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CC7050"/>
+      <stop offset="50%" stop-color="#A84828"/>
+      <stop offset="100%" stop-color="#703018"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="240" height="290" fill="url(#g44641)"/>
+  <polygon points="10,10 60,0 80,50 20,55" fill="#F8ECE0" opacity="0.3"/><polygon points="200,230 240,210 250,260 210,270" fill="#ECDCC4" opacity="0.3"/>
+
+  <!-- vessel body -->
+  <path d="M 55,215 Q 48,170 55,135 Q 70,88 120,80 Q 170,88 185,135 Q 192,170 185,215 Z" fill="url(#vgg44641)" stroke="#703018" stroke-width="1.5"/>
+  <!-- highlight -->
+  <path d="M 55,215 Q 48,170 55,135 Q 70,88 120,80 Q 170,88 185,135 Q 192,170 185,215 Z" fill="url(#hlg44641)"/>
+  
+  <!-- lid -->
+  <path d="M 62,84 Q 120,55 178,84 Q 165,100 120,105 Q 75,100 62,84 Z" fill="#A84828" stroke="#703018" stroke-width="1.2"/>
+  <path d="M 62,84 Q 120,55 178,84 Q 165,100 120,105 Q 75,100 62,84 Z" fill="url(#hlg44641)" />
+
+  <!-- decorative band -->
+  <ellipse cx="120" cy="108" rx="58" ry="5" fill="none" stroke="#A84828" stroke-width="2.5" opacity="0.4"/>
+  
+  <path d="M 60,160 Q 120,168 180,160" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+  <path d="M 58,185 Q 120,193 182,185" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+
+  <!-- label area -->
+  <rect x="20" y="238" width="200" height="46" rx="8" fill="white" opacity="0.62"/>
+  
+  <text x="120" y="248" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#381508" font-weight="600">Clay Casserole Hot Pot</text>
+</svg>

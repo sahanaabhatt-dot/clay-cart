@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+  <defs>
+    <linearGradient id="g35789" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8ECE0"/>
+      <stop offset="100%" stop-color="#ECDCC4"/>
+    </linearGradient>
+    <radialGradient id="hlg35789" cx="35%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vgg35789" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CC7050"/>
+      <stop offset="50%" stop-color="#A84828"/>
+      <stop offset="100%" stop-color="#703018"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="240" height="290" fill="url(#g35789)"/>
+  <circle cx="20" cy="20" r="40" fill="#F8ECE0" opacity="0.4"/><circle cx="220" cy="260" r="50" fill="#ECDCC4" opacity="0.35"/>
+
+  <!-- vessel body -->
+  <path d="M 55,215 Q 48,170 55,135 Q 70,88 120,80 Q 170,88 185,135 Q 192,170 185,215 Z" fill="url(#vgg35789)" stroke="#703018" stroke-width="1.5"/>
+  <!-- highlight -->
+  <path d="M 55,215 Q 48,170 55,135 Q 70,88 120,80 Q 170,88 185,135 Q 192,170 185,215 Z" fill="url(#hlg35789)"/>
+  
+  <!-- lid -->
+  <path d="M 62,84 Q 120,55 178,84 Q 165,100 120,105 Q 75,100 62,84 Z" fill="#A84828" stroke="#703018" stroke-width="1.2"/>
+  <path d="M 62,84 Q 120,55 178,84 Q 165,100 120,105 Q 75,100 62,84 Z" fill="url(#hlg35789)" />
+
+  <!-- decorative band -->
+  <rect x="58" y="104" width="124" height="8" rx="2" fill="#A84828" opacity="0.35"/>
+  
+  <path d="M 60,160 Q 120,168 180,160" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+  <path d="M 58,185 Q 120,193 182,185" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+
+  <!-- label area -->
+  <rect x="20" y="238" width="200" height="46" rx="8" fill="white" opacity="0.62"/>
+  
+  <text x="120" y="248" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#381508" font-weight="600">Rustic Clay Biryani</text>
+  <text x="120" y="261" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#381508" font-weight="600">Deg (5L)</text>
+</svg>

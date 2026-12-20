@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+  <defs>
+    <linearGradient id="g79401" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8ECE0"/>
+      <stop offset="100%" stop-color="#ECDCC4"/>
+    </linearGradient>
+    <radialGradient id="hlg79401" cx="35%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vgg79401" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CC7050"/>
+      <stop offset="50%" stop-color="#A84828"/>
+      <stop offset="100%" stop-color="#703018"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="240" height="290" fill="url(#g79401)"/>
+  <circle cx="20" cy="20" r="40" fill="#F8ECE0" opacity="0.4"/><circle cx="220" cy="260" r="50" fill="#ECDCC4" opacity="0.35"/>
+
+  <!-- vessel body -->
+  <path d="M 50,220 Q 42,155 55,110 Q 75,55 120,48 Q 165,55 185,110 Q 198,155 190,220 Z" fill="url(#vgg79401)" stroke="#703018" stroke-width="1.5"/>
+  <!-- highlight -->
+  <path d="M 50,220 Q 42,155 55,110 Q 75,55 120,48 Q 165,55 185,110 Q 198,155 190,220 Z" fill="url(#hlg79401)"/>
+  
+  <!-- lid -->
+  <path d="M 65,52 Q 120,28 175,52 Q 165,66 120,70 Q 75,66 65,52 Z" fill="#A84828" stroke="#703018" stroke-width="1.2"/>
+  <path d="M 65,52 Q 120,28 175,52 Q 165,66 120,70 Q 75,66 65,52 Z" fill="url(#hlg79401)" />
+
+  <!-- decorative band -->
+  <path d="M 62,106 L 68,112 L 74,106 L 80,112 L 86,106 L 92,112 L 98,106 L 104,112 L 110,106 L 116,112 L 122,106 L 128,112 L 134,106 L 140,112 L 146,106 L 152,112 L 158,106 L 164,112 L 170,106 L 176,112 L 178,106" stroke="#A84828" stroke-width="2" fill="none" opacity="0.45"/>
+  
+  <path d="M 55,145 Q 120,155 185,145" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+  <path d="M 52,175 Q 120,185 188,175" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+  <path d="M 55,195 Q 120,203 185,195" stroke="#703018" stroke-width="1.4" fill="none" opacity="0.4"/>
+
+  <!-- label area -->
+  <rect x="20" y="238" width="200" height="46" rx="8" fill="white" opacity="0.62"/>
+  
+  <text x="120" y="248" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#381508" font-weight="600">Punjabi Kadhai Style</text>
+  <text x="120" y="261" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#381508" font-weight="600">Clay Cooking Pot</text>
+</svg>

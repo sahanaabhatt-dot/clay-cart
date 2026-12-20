@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — CLAY CART{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <span>Shopping Cart</span>
+    </div>
+    <h1>Your Clay Cart</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if cart_items %}
+    <div class="cart-layout">
+      <div class="card-box" id="cartItemsList">
+        {% for item in cart_items %}
+        <div class="cart-item" data-product-id="{{ item.product_id }}" data-max-stock="{{ item.stock_quantity }}">
+          <img src="{{ url_for('static', filename='images/' + item.image_url) }}" alt="{{ item.name }}" class="cart-item-img" />
+
+          <div>
+            <a href="{{ url_for('customer.product_detail', product_id=item.product_id) }}" style="font-family: var(--font-display); font-size: 1.12rem; font-weight: 600;">
+              {{ item.name }}
+            </a>
+            <div style="font-size: 0.86rem; color: var(--color-dark-muted); margin: 4px 0;">
+              Unit Price: <strong>₹{{ "%.2f"|format(item.price) }}</strong> &nbsp;•&nbsp; Available: {{ item.stock_quantity }}
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 10px;">
+              <div class="qty-selector">
+                <button type="button" class="qty-btn js-cart-dec" aria-label="Decrease quantity">-</button>
+                <input type="number" class="qty-input js-cart-qty" value="{{ item.quantity }}" min="1" max="{{ item.stock_quantity }}" readonly />
+                <button type="button" class="qty-btn js-cart-inc" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm js-cart-remove">Remove</button>
+            </div>
+          </div>
+
+          <div style="text-align: right;">
+            <span style="display:block; font-size:0.78rem; color:var(--color-dark-muted);">Subtotal</span>
+            <strong class="js-item-subtotal" style="font-size: 1.12rem; color: var(--color-primary);">
+              ₹{{ "%.2f"|format(item.subtotal) }}
+            </strong>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <aside class="card-box">
+        <h2 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 18px;">Order Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="cartSubtotal">₹{{ "%.2f"|format(cart_total) }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Artisan Safe Packaging</span>
+          <span style="color: var(--color-accent); font-weight: 600;">Free</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total Amount</span>
+          <span id="cartTotal">₹{{ "%.2f"|format(cart_total) }}</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px;">
+          <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary btn-block">Proceed to Checkout</a>
+          <a href="{{ url_for('customer.shop') }}" class="btn btn-secondary btn-block">Continue Shopping</a>
+        </div>
+      </aside>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div style="font-size:4rem;margin-bottom:16px;">🏺</div>
+      <h3>Your cart is empty</h3>
+      <p>Discover handcrafted terracotta pots, cooling matkas, festive diyas and artisan kitchenware — all wheel-thrown and kiln-fired.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+        <a href="{{ url_for('customer.shop') }}" class="btn btn-primary">Browse Collection</a>
+        <a href="{{ url_for('customer.home') }}#categories" class="btn btn-secondary">Explore Categories</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

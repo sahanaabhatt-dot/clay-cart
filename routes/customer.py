@@ -1,0 +1,436 @@
+import re
+import uuid
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify
+from config import Config
+from models.store_model import StoreModel
+
+customer_bp = Blueprint("customer", __name__)
+
+
+def _get_session_token():
+    if "cart_token" not in session:
+        session["cart_token"] = str(uuid.uuid4())
+        session.permanent = True
+    return session["cart_token"]
+
+
+@customer_bp.route("/")
+def home():
+    categories = StoreModel.get_categories()
+    featured_products = StoreModel.get_featured_products(limit=4)
+    return render_template(
+        "customer/home.html",
+        categories=categories,
+        featured_products=featured_products,
+    )
+
+
+@customer_bp.route("/shop")
+def shop():
+    search_query = request.args.get("q", "").strip()
+    cat_raw = request.args.get("category", "").strip()
+    min_raw = request.args.get("min_price", "").strip()
+    max_raw = request.args.get("max_price", "").strip()
+    sort_by = request.args.get("sort", "newest").strip()
+    availability = request.args.get("availability", "all").strip().lower()
+    if availability not in {"all", "in_stock", "out_of_stock"}:
+        availability = "all"
+
+    selected_category = int(cat_raw) if cat_raw.isdigit() else None
+    try:
+        min_price = max(0.0, float(min_raw)) if min_raw else None
+    except ValueError:
+        min_price = None
+    try:
+        max_price = max(0.0, float(max_raw)) if max_raw else None
+    except ValueError:
+        max_price = None
+    if min_price is not None and max_price is not None and min_price > max_price:
+        flash("Minimum price cannot be greater than maximum price.", "warning")
+        min_price = max_price = None
+        min_raw = max_raw = ""
+
+    categories = StoreModel.get_categories()
+    products = StoreModel.get_products(
+        search=search_query,
+        category_id=selected_category,
+        min_price=min_price,
+        max_price=max_price,
+        availability=availability,
+        sort_by=sort_by,
+    )
+
+    page = max(1, int(request.args.get("page", 1) or 1))
+    per_page = 12
+    total = len(products)
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    page = min(page, total_pages)
+    paginated = products[(page - 1) * per_page: page * per_page]
+
+    return render_template(
+        "customer/shop.html",
+        categories=categories,
+        products=paginated,
+        total_products=total,
+        page=page,
+        per_page=per_page,
+        total_pages=total_pages,
+        search_query=search_query,
+        selected_category=selected_category,
+        min_price=min_raw,
+        max_price=max_raw,
+        sort_by=sort_by,
+        availability=availability,
+    )
+
+
+@customer_bp.route("/product/<int:product_id>")
+def product_detail(product_id):
+    product = StoreModel.get_product_by_id(product_id)
+    if not product:
+        flash("Product not found.", "error")
+        return redirect(url_for("customer.shop"))
+
+    related_products = StoreModel.get_related_products(product["category_id"], product_id, limit=4)
+    return render_template(
+        "customer/product_detail.html",
+        product=product,
+        related_products=related_products,
+    )
+
+
+@customer_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if session.get("customer_id"):
+        return redirect(url_for("customer.home"))
+
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip()
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        error = None
+        if not full_name or not email or not phone or not password:
+            error = "All fields are required."
+        elif not re.match(r"^[0-9]{10}$", phone):
+            error = "Please enter a valid 10-digit mobile number."
+        elif len(password) < 6:
+            error = "Password must be at least 6 characters long."
+        elif password != confirm_password:
+            error = "Passwords do not match."
+
+        if not error:
+            cid, reg_err = StoreModel.register_customer(full_name, email, phone, password)
+            if reg_err:
+                error = reg_err
+            else:
+                session.permanent = True
+                session["customer_id"] = cid
+                flash("Welcome to CLAY CART! Your account has been created.", "success")
+                return redirect(url_for("customer.home"))
+
+        return render_template("customer/register.html", error=error, form=request.form)
+
+    return render_template("customer/register.html", error=None, form={})
+
+
+@customer_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("customer_id"):
+        return redirect(url_for("customer.home"))
+
+    next_url = request.args.get("next") or request.form.get("next") or url_for("customer.home")
+    # Only allow same-site relative redirects after login.
+    if not next_url.startswith("/") or next_url.startswith("//") or "\\" in next_url:
+        next_url = url_for("customer.home")
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        user = StoreModel.authenticate_customer(email, password)
+        if not user:
+            return render_template(
+                "customer/login.html",
+                error="Invalid email or password.",
+                email=email,
+                next_url=next_url,
+            )
+
+        session.permanent = True
+        session["customer_id"] = user["id"]
+        token = _get_session_token()
+        StoreModel.get_or_create_cart(token, user["id"])
+        flash(f"Welcome back, {user['full_name']}!", "success")
+        return redirect(next_url)
+
+    return render_template("customer/login.html", error=None, email="", next_url=next_url)
+
+
+@customer_bp.route("/logout")
+def logout():
+    session.pop("customer_id", None)
+    flash("You have been logged out.", "success")
+    return redirect(url_for("customer.home"))
+
+
+@customer_bp.route("/cart")
+def cart():
+    token = _get_session_token()
+    items = StoreModel.get_cart_items(token)
+    cart_total = round(sum(item["subtotal"] for item in items), 2)
+    return render_template("customer/cart.html", cart_items=items, cart_total=cart_total)
+
+
+@customer_bp.route("/api/cart/add", methods=["POST"])
+def api_cart_add():
+    data = request.get_json(silent=True) or {}
+    product_id = data.get("product_id")
+    quantity = int(data.get("quantity", 1) or 1)
+    token = _get_session_token()
+    customer_id = session.get("customer_id")
+
+    ok, msg = StoreModel.add_to_cart(token, product_id, quantity, customer_id)
+    count = StoreModel.get_cart_count(token)
+    status = 200 if ok else 400
+    return jsonify({"success": ok, "message": msg, "cart_count": count}), status
+
+
+@customer_bp.route("/api/cart/update", methods=["POST"])
+def api_cart_update():
+    data = request.get_json(silent=True) or {}
+    product_id = data.get("product_id")
+    quantity = int(data.get("quantity", 1) or 1)
+    token = _get_session_token()
+
+    ok, msg, item_subtotal = StoreModel.update_cart_item(token, product_id, quantity)
+    items = StoreModel.get_cart_items(token)
+    cart_total = round(sum(i["subtotal"] for i in items), 2)
+    count = StoreModel.get_cart_count(token)
+    status = 200 if ok else 400
+    return jsonify({
+        "success": ok,
+        "message": msg,
+        "item_subtotal": item_subtotal,
+        "cart_total": cart_total,
+        "cart_count": count,
+    }), status
+
+
+@customer_bp.route("/api/cart/remove", methods=["POST"])
+def api_cart_remove():
+    data = request.get_json(silent=True) or {}
+    product_id = data.get("product_id")
+    token = _get_session_token()
+
+    StoreModel.remove_cart_item(token, product_id)
+    items = StoreModel.get_cart_items(token)
+    cart_total = round(sum(i["subtotal"] for i in items), 2)
+    count = StoreModel.get_cart_count(token)
+    return jsonify({"success": True, "cart_total": cart_total, "cart_count": count})
+
+
+@customer_bp.route("/checkout", methods=["GET", "POST"])
+def checkout():
+    token = _get_session_token()
+    items = StoreModel.get_cart_items(token)
+    if not items:
+        flash("Your cart is empty. Please add items before checkout.", "warning")
+        return redirect(url_for("customer.shop"))
+
+    cart_total = round(sum(i["subtotal"] for i in items), 2)
+
+    if request.method == "POST":
+        customer_name = request.form.get("customer_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        address = request.form.get("address", "").strip()
+        city = request.form.get("city", "").strip()
+        state = request.form.get("state", "").strip()
+        pincode = request.form.get("pincode", "").strip()
+        payment_method = request.form.get("payment_method", "Cash on Delivery").strip()
+        allowed_methods = {"Cash on Delivery", "UPI"}
+        if payment_method not in allowed_methods:
+            payment_method = "Cash on Delivery"
+        # UPI is always allowed — real gateway plugs in later
+
+        error = None
+        if not all([customer_name, phone, address, city, state, pincode]):
+            error = "Please complete all required shipping fields."
+        elif not re.match(r"^[0-9]{10}$", phone):
+            error = "Please enter a valid 10-digit phone number."
+        elif not re.match(r"^[0-9]{6}$", pincode):
+            error = "Please enter a valid 6-digit PIN code."
+
+        if error:
+            return render_template(
+                "customer/checkout.html",
+                cart_items=items,
+                cart_total=cart_total,
+                error=error,
+                form=request.form,
+                payment_gateway_mode=Config.PAYMENT_GATEWAY_MODE,
+                saved_addresses=StoreModel.get_customer_addresses(session.get("customer_id")) if session.get("customer_id") else [],
+            )
+
+        order_id, order_err = StoreModel.place_order(
+            session_token=token,
+            customer_id=session.get("customer_id"),
+            shipping_data={
+                "customer_name": customer_name,
+                "phone": phone,
+                "address": address,
+                "city": city,
+                "state": state,
+                "pincode": pincode,
+            },
+            payment_method=payment_method,
+        )
+
+        if order_err:
+            return render_template(
+                "customer/order_confirmation.html",
+                order=None,
+                order_items=[],
+                order_error=order_err,
+            )
+
+        session["last_order_id"] = order_id
+        return redirect(url_for("customer.order_confirmation", order_id=order_id))
+
+    return render_template(
+        "customer/checkout.html",
+        cart_items=items,
+        cart_total=cart_total,
+        error=None,
+        form={},
+        payment_gateway_mode=Config.PAYMENT_GATEWAY_MODE,
+        saved_addresses=StoreModel.get_customer_addresses(session.get("customer_id")) if session.get("customer_id") else [],
+    )
+
+
+@customer_bp.route("/order-confirmation/<int:order_id>")
+def order_confirmation(order_id):
+    order, order_items = StoreModel.get_order_details(order_id)
+    if (not order or
+        (order["customer_id"] is not None and order["customer_id"] != session.get("customer_id")) or
+        (order["customer_id"] is None and session.get("last_order_id") != order_id)):
+        return render_template(
+            "customer/order_confirmation.html",
+            order=None,
+            order_items=[],
+            order_error="We could not locate this order. Please contact support.",
+        )
+    return render_template(
+        "customer/order_confirmation.html",
+        order=order,
+        order_items=order_items,
+        order_error=None,
+    )
+
+
+@customer_bp.route("/account", methods=["GET", "POST"])
+def account():
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        flash("Please sign in to open your account.", "warning")
+        return redirect(url_for("customer.login", next=url_for("customer.account")))
+    customer = StoreModel.get_customer_by_id(customer_id)
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip()
+        phone = request.form.get("phone", "").strip()
+        if not full_name or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email) or not re.match(r"^[0-9]{10}$", phone):
+            flash("Enter a valid name, email address and 10-digit phone number.", "error")
+        else:
+            ok, message = StoreModel.update_customer_profile(customer_id, full_name, email, phone)
+            flash(message, "success" if ok else "error")
+        return redirect(url_for("customer.account"))
+    return render_template("customer/account.html", customer=customer, addresses=StoreModel.get_customer_addresses(customer_id))
+
+
+@customer_bp.route("/account/password", methods=["POST"])
+def account_password():
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        return redirect(url_for("customer.login"))
+    old = request.form.get("current_password", "")
+    new = request.form.get("new_password", "")
+    confirm = request.form.get("confirm_password", "")
+    if new != confirm:
+        flash("New passwords do not match.", "error")
+    else:
+        ok, message = StoreModel.change_customer_password(customer_id, old, new)
+        flash(message, "success" if ok else "error")
+    return redirect(url_for("customer.account"))
+
+
+@customer_bp.route("/account/addresses/save", methods=["POST"])
+def account_address_save():
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        return redirect(url_for("customer.login"))
+    fields = [request.form.get(k, "").strip() for k in ("label", "recipient", "phone", "address", "city", "state", "pincode")]
+    label, recipient, phone, address, city, state, pincode = fields
+    address_id = request.form.get("address_id", "").strip()
+    if not all(fields) or not re.match(r"^[0-9]{10}$", phone) or not re.match(r"^[0-9]{6}$", pincode):
+        flash("Complete all address fields with a valid 10-digit phone and 6-digit PIN code.", "error")
+    else:
+        ok, message = StoreModel.save_customer_address(customer_id, label, recipient, phone, address, city, state, pincode, int(address_id) if address_id.isdigit() else None)
+        flash(message, "success" if ok else "error")
+    return redirect(url_for("customer.account"))
+
+
+@customer_bp.route("/account/addresses/<int:address_id>/delete", methods=["POST"])
+def account_address_delete(address_id):
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        return redirect(url_for("customer.login"))
+    StoreModel.delete_customer_address(customer_id, address_id)
+    flash("Address deleted.", "success")
+    return redirect(url_for("customer.account"))
+
+
+@customer_bp.route("/orders")
+def my_orders():
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        flash("Please sign in to view your orders.", "warning")
+        return redirect(url_for("customer.login", next=url_for("customer.my_orders")))
+
+    orders = StoreModel.get_customer_orders(customer_id)
+    return render_template("customer/orders.html", orders=orders)
+
+
+@customer_bp.route("/buy-now/<int:product_id>", methods=["POST"])
+def buy_now(product_id):
+    if not session.get("customer_id"):
+        flash("Please sign in before buying a product.", "warning")
+        return redirect(url_for("customer.login", next=url_for("customer.product_detail", product_id=product_id)))
+    product = StoreModel.get_product_by_id(product_id)
+    if not product or product["stock_quantity"] <= 0:
+        flash("This product is currently out of stock.", "error")
+        return redirect(url_for("customer.shop"))
+    token = _get_session_token()
+    try:
+        quantity = int(request.form.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
+    quantity = max(1, min(quantity, int(product["stock_quantity"])))
+    StoreModel.clear_cart(token)
+    ok, message = StoreModel.add_to_cart(token, product_id, quantity, session.get("customer_id"))
+    if not ok:
+        flash(message, "error")
+        return redirect(url_for("customer.shop"))
+    return redirect(url_for("customer.checkout"))
+
+
+@customer_bp.route("/orders/<int:order_id>/cancel", methods=["POST"])
+def cancel_order(order_id):
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        flash("Please sign in to manage your orders.", "warning")
+        return redirect(url_for("customer.login"))
+    ok, message = StoreModel.cancel_customer_order(order_id, customer_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("customer.my_orders"))

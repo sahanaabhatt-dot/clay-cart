@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FBF2E0"/>
+    <stop offset="100%" stop-color="#F0DEB8"/>
+  </linearGradient>
+  <radialGradient id="shine" cx="30%" cy="25%" r="65%">
+    <stop offset="0%" stop-color="white" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="body_g" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#E0B840"/>
+    <stop offset="55%" stop-color="#C89028"/>
+    <stop offset="100%" stop-color="#A07010"/>
+  </radialGradient>
+  
+</defs>
+<rect width="240" height="290" fill="url(#bg)"/>
+<ellipse cx="120" cy="215" rx="65" ry="12" fill="#604808" opacity="0.14"/>
+  <path d="M 49,195 Q 48,184 55,177 Q 70,174 85,177 Q 92,184 91,195 Q 83,201 70,202 Q 57,201 49,195 Z"
+    fill="#C89028" stroke="#A07010" stroke-width="1"/>
+  <path d="M 70,174 L 67,158 Q 70,150 73,158 Z" fill="#C8A020"/>
+  <path d="M 70,150 Q 66,143 70,138 Q 74,143 70,150 Z" fill="#FFB020" opacity="0.9"/>
+  <path d="M 82,190 Q 80,178 88,169 Q 105,167 122,169 Q 130,178 128,190 Q 120,196 105,198 Q 90,196 82,190 Z"
+    fill="#C89028" stroke="#A07010" stroke-width="1"/>
+  <path d="M 105,167 L 102,148 Q 105,139 108,148 Z" fill="#C8A020"/>
+  <path d="M 105,139 Q 101,131 105,126 Q 109,131 105,139 Z" fill="#FFB020" opacity="0.9"/>
+  <path d="M 119,190 Q 118,179 125,172 Q 140,169 155,172 Q 162,179 161,190 Q 153,196 140,197 Q 127,196 119,190 Z"
+    fill="#C89028" stroke="#A07010" stroke-width="1"/>
+  <path d="M 140,169 L 137,153 Q 140,145 143,153 Z" fill="#C8A020"/>
+  <path d="M 140,145 Q 136,138 140,133 Q 144,138 140,145 Z" fill="#FFB020" opacity="0.9"/>
+  <path d="M 152,195 Q 150,183 158,174 Q 175,172 192,174 Q 200,183 198,195 Q 190,201 175,203 Q 160,201 152,195 Z"
+    fill="#C89028" stroke="#A07010" stroke-width="1"/>
+  <path d="M 175,172 L 172,153 Q 175,144 178,153 Z" fill="#C8A020"/>
+  <path d="M 175,144 Q 171,136 175,131 Q 179,136 175,144 Z" fill="#FFB020" opacity="0.9"/>
+<rect x="16" y="237" width="208" height="50" rx="8" fill="white" opacity="0.75"/>
+<text x="120" y="252" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="600" fill="#503808">Ashta Lakshmi Diya</text><text x="120" y="266" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="600" fill="#503808">Set</text>
+</svg>

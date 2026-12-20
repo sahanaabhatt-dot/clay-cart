@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#E8F0F8"/>
+    <stop offset="100%" stop-color="#C8DCF0"/>
+  </linearGradient>
+  <radialGradient id="shine" cx="30%" cy="25%" r="65%">
+    <stop offset="0%" stop-color="white" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="body_g" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#5890D0"/>
+    <stop offset="55%" stop-color="#2860A8"/>
+    <stop offset="100%" stop-color="#1A4888"/>
+  </radialGradient>
+  
+</defs>
+<rect width="240" height="290" fill="url(#bg)"/>
+
+  <ellipse cx="120" cy="210" rx="45" ry="12" fill="#102848" opacity="0.15"/>
+  <!-- diya base -->
+  <path d="M 75,195 Q 72,175 80,160 Q 92,145 120,142 Q 148,145 160,160 Q 168,175 165,195 Q 148,205 120,208 Q 92,205 75,195 Z"
+    fill="url(#body_g)" stroke="#1A4888" stroke-width="1.2"/>
+  <path d="M 75,195 Q 72,175 80,160 Q 92,145 120,142 Q 148,145 160,160 Q 168,175 165,195 Q 148,205 120,208 Q 92,205 75,195 Z"
+    fill="url(#shine)"/>
+  <!-- wick -->
+  <path d="M 120,142 L 118,118 Q 119,110 120,100" stroke="#C8A020" stroke-width="2.5" fill="none"/>
+  <!-- flame -->
+  <path d="M 120,100 Q 114,88 116,78 Q 118,68 120,62 Q 122,68 124,78 Q 126,88 120,100 Z" fill="#FFB020" opacity="0.95"/>
+  <path d="M 120,96 Q 117,88 118,80 Q 119,74 120,70 Q 121,74 122,80 Q 123,88 120,96 Z" fill="#FFF080"/>
+  <!-- oil -->
+  <ellipse cx="120" cy="172" rx="30" ry="8" fill="#4878C0" opacity="0.4"/>
+  <ellipse cx="120" cy="158" rx="10" ry="5" fill="#4878C0" opacity="0.6" transform="rotate(180,120,158)"/>
+  <ellipse cx="147" cy="165" rx="10" ry="5" fill="#4878C0" opacity="0.6" transform="rotate(240,147,165)"/>
+  <ellipse cx="147" cy="178" rx="10" ry="5" fill="#4878C0" opacity="0.6" transform="rotate(-60,147,178)"/>
+  <ellipse cx="120" cy="186" rx="10" ry="5" fill="#4878C0" opacity="0.6" transform="rotate(0,120,186)"/>
+  <ellipse cx="93" cy="178" rx="10" ry="5" fill="#4878C0" opacity="0.6" transform="rotate(60,93,178)"/>
+  <ellipse cx="93" cy="165" rx="10" ry="5" fill="#4878C0" opacity="0.6" transform="rotate(120,93,165)"/>
+<rect x="16" y="237" width="208" height="50" rx="8" fill="white" opacity="0.75"/>
+<text x="120" y="252" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="600" fill="#102848">Chandigarh Dome Clay</text><text x="120" y="266" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="600" fill="#102848">Lamp</text>
+</svg>

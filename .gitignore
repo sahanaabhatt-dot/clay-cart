@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.db
+database/*.db
+database/clay_cart_fallback.db
+.env
+.venv/
+venv/
+.git/
+*.log
+*.txt
+.DS_Store
+Thumbs.db
+.vercel/

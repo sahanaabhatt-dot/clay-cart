@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Clay Cart | Handmade Pottery for Everyday Living{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=2" />
+{% endblock %}
+{% block content %}
+<div class="hp-home">
+
+  <!-- ============ HERO ============ -->
+  <section class="hp-hero">
+    <div class="container hp-hero-grid">
+      <div class="hp-hero-copy">
+        <span class="hp-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Handcrafted terracotta, made in India
+        </span>
+        <h1>Pottery shaped by hand,<br /><em>made for everyday.</em></h1>
+        <p class="hp-lead">
+          Wheel-thrown matkas, diyas, kulhads and cookware from master kumhars.
+          Natural clay that keeps water cool, chai aromatic and kitchens grounded.
+        </p>
+        <div class="hp-hero-actions">
+          <a href="{{ url_for('customer.shop') }}" class="hp-btn hp-btn-primary">
+            Shop the collection
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#categories" class="hp-ghost-link">Browse categories</a>
+        </div>
+        <ul class="hp-hero-points">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            100% natural river clay
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Kiln-fired &amp; lead-free
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Cash on delivery available
+          </li>
+        </ul>
+      </div>
+
+      <div class="hp-hero-visual" aria-hidden="true">
+        <div class="hp-hero-frame">
+          <img src="{{ url_for('static', filename='images/hero-pottery.jpg') }}" alt="Traditional handmade terracotta pottery arranged in an artisan workshop" />
+          <div class="hp-float hp-float-a">
+            <strong>Natural cooling</strong>
+            <span>Porous terracotta keeps drinking water refreshingly cool.</span>
+          </div>
+          <div class="hp-float hp-float-b">
+            <strong>{{ categories|length }}</strong>
+            <span>curated collections</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRUST STRIP ============ -->
+  <section class="hp-strip">
+    <div class="container hp-strip-grid">
+      <div class="hp-strip-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M3.3 9h17.4"/><path d="M3.3 15h17.4"/></svg>
+        <span>Wheel-thrown by<br /><strong>master artisans</strong></span>
+      </div>
+      <div class="hp-strip-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="M2 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="M12 22v-2"/><path d="m19.1 19.1-1.4-1.4"/><path d="M22 12h-2"/><path d="m19.1 4.9-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+        <span>Sun-dried &amp;<br /><strong>kiln-fired clay</strong></span>
+      </div>
+      <div class="hp-strip-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>Protective<br /><strong>artisan packaging</strong></span>
+      </div>
+      <div class="hp-strip-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span>Cash on<br /><strong>delivery available</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORIES ============ -->
+  <section class="hp-section hp-categories" id="categories">
+    <div class="container">
+      <div class="hp-section-head">
+        <div>
+          <span class="hp-label">Shop by category</span>
+          <h2>Find your kind of <em>clay.</em></h2>
+        </div>
+        <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
+          View all products
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="hp-category-grid">
+        {% for cat in categories %}
+        <a href="{{ url_for('customer.shop', category=cat.id) }}" class="hp-category-card">
+          <div class="hp-category-media">
+            <img src="{{ url_for('static', filename='images/' + cat.image_file) }}" alt="{{ cat.name }}" loading="lazy" />
+            <span class="hp-category-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </span>
+          </div>
+          <div class="hp-category-body">
+            <h3>{{ cat.name }}</h3>
+            <small>{% if cat.product_count %}{{ cat.product_count }} creation{{ 's' if cat.product_count != 1 else '' }}{% else %}Coming soon{% endif %}</small>
+          </div>
+        </a>
+        {% else %}
+        <p class="hp-empty">Our collections are being prepared. Please check back soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURED PRODUCTS ============ -->
+  <section class="hp-products-wrap">
+    <div class="container hp-products">
+      <div class="hp-section-head">
+        <div>
+          <span class="hp-label">Selected with care</span>
+          <h2>Made to be part of <em>your story.</em></h2>
+          <p>Customer favourites and timeless essentials, ready for your home.</p>
+        </div>
+        <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
+          Shop everything
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="hp-product-grid">
+        {% for product in featured_products %}
+        <article class="hp-product-card">
+          <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="hp-product-media">
+            <img src="{{ url_for('static', filename='images/' + product.image_url) }}" alt="{{ product.name }}" loading="lazy" />
+            <span class="hp-product-pill">{{ product.category_name }}</span>
+            {% if product.stock_quantity <= 0 %}<span class="hp-product-flag hp-flag-out">Out of stock</span>{% elif product.stock_quantity <= 5 %}<span class="hp-product-flag hp-flag-low">Only {{ product.stock_quantity }} left</span>{% endif %}
+          </a>
+          <div class="hp-product-body">
+            <p class="hp-product-clay">{{ product.clay_type }}</p>
+            <h3 class="hp-product-name">
+              <a href="{{ url_for('customer.product_detail', product_id=product.id) }}">{{ product.name }}</a>
+            </h3>
+            <div class="hp-product-price-row">
+              <strong class="hp-price">₹{{ "{:,.0f}".format(product.price) }}</strong>
+              {% if product.stock_quantity > 0 %}
+              <span class="stock-badge stock-in"><span class="hp-dot"></span>In stock</span>
+              {% else %}
+              <span class="stock-badge stock-out"><span class="hp-dot"></span>Out of stock</span>
+              {% endif %}
+            </div>
+            <div class="hp-product-actions">
+              <button type="button" class="hp-btn hp-btn-quiet js-add-to-cart" data-product-id="{{ product.id }}" {% if product.stock_quantity <= 0 %}disabled{% endif %}>
+                Add to cart&nbsp;+
+              </button>
+              <form action="{{ url_for('customer.buy_now', product_id=product.id) }}" method="post" class="hp-buy-form">
+                <input type="hidden" name="quantity" value="1" />
+                <button type="submit" class="hp-btn hp-btn-primary hp-btn-sm" {% if product.stock_quantity <= 0 %}disabled{% endif %}>Buy now</button>
+              </form>
+            </div>
+          </div>
+        </article>
+        {% else %}
+        <p class="hp-empty">New handmade pieces will appear here soon.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hp-center-cta">
+        <a href="{{ url_for('customer.shop') }}" class="hp-btn hp-btn-primary hp-btn-lg">
+          Explore all pottery
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VALUES ============ -->
+  <section class="hp-section hp-values">
+    <div class="container">
+      <div class="hp-values-grid">
+        <div class="hp-value">
+          <span class="hp-value-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-3-3-4-2-7"/><path d="M9 12c-2 1-3 3-3 5 0 3 3 5 6 5s6-2 6-5c0-2-1-4-3-5"/></svg>
+          </span>
+          <h3>Made by hand</h3>
+          <p>Every piece carries the character and slight irregularity of the hands that shaped it.</p>
+        </div>
+        <div class="hp-value">
+          <span class="hp-value-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9c0-2-1-4-2-5-.5 2-2 3-3 3 0-3-1-6-4-8 .5 3-1 5-3 7s-3 4-3 6a9 9 0 0 0 6 6Z"/></svg>
+          </span>
+          <h3>Rooted in nature</h3>
+          <p>Natural river clay, earthy textures and timeless forms, with nothing artificial added.</p>
+        </div>
+        <div class="hp-value">
+          <span class="hp-value-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 5H6l1-5Z"/><path d="M6 7v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7"/><path d="M10 12h4"/></svg>
+          </span>
+          <h3>Made for living</h3>
+          <p>Cooking, serving, storing and lighting — useful pottery for kitchens, homes and rituals.</p>
+        </div>
+        <div class="hp-value">
+          <span class="hp-value-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+          </span>
+          <h3>Packed with care</h3>
+          <p>Each order is cushioned for the journey, so your clay arrives whole and ready.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STORY ============ -->
+  <section class="hp-story" id="about">
+    <div class="container hp-story-grid">
+      <div class="hp-story-visual" aria-hidden="true">
+        <img class="hp-story-main" src="{{ url_for('static', filename='images/hero-pottery.jpg') }}" alt="Clay pots arranged in a traditional pottery workshop" loading="lazy" />
+        <img class="hp-story-inset" src="{{ url_for('static', filename='images/prod-earthen-diyas.jpg') }}" alt="Handmade clay diyas" loading="lazy" />
+      </div>
+      <div class="hp-story-copy">
+        <span class="hp-label">The Clay Cart story</span>
+        <h2>Made with earth.<br /><em>Made with heart.</em></h2>
+        <p>
+          Clay has been part of our homes for generations. It holds memories of family kitchens,
+          cool summer water and traditions passed from one hand to another.
+        </p>
+        <p>
+          Clay Cart brings these familiar pieces closer to you, celebrating the beauty of handmade
+          pottery and the people behind it.
+        </p>
+        <div class="hp-story-stats">
+          <div><strong>{{ categories|length }}</strong><span>curated collections</span></div>
+          <div><strong>100%</strong><span>natural clay</span></div>
+          <div><strong>1&nbsp;at&nbsp;a&nbsp;time</strong><span>handcrafted pieces</span></div>
+        </div>
+        <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
+          Bring home a piece of tradition
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLOSING CTA ============ -->
+  <section class="hp-cta">
+    <div class="container hp-cta-inner">
+      <span class="hp-label hp-label-light">Make room for something real</span>
+      <h2>A more grounded<br /><em>kind of everyday.</em></h2>
+      <a href="{{ url_for('customer.shop') }}" class="hp-btn hp-btn-light hp-btn-lg">
+        Shop Clay Cart
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}{{ 'Edit Product' if product else 'Add Product' }} — CLAY CART Admin{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>{{ 'Edit Product #' ~ product.id if product else 'Add New Pottery Product' }}</h1>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Provide accurate details, pricing in ₹, and initial stock quantity.</p>
+  </div>
+  <a href="{{ url_for('admin.products') }}" class="btn btn-secondary btn-sm">&larr; Back to Products</a>
+</div>
+
+<div class="admin-card" style="max-width: 760px;">
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label" for="prodName">Product Name *</label>
+        <input type="text" id="prodName" name="name" class="form-control" value="{{ product.name if product else form.get('name', '') }}" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prodCat">Category *</label>
+        <select id="prodCat" name="category_id" class="form-control" required>
+          <option value="">Select Category</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if (product and product.category_id == cat.id) or (form.get('category_id')|string == cat.id|string) %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label" for="prodPrice">Price (₹) *</label>
+        <input type="number" step="0.01" min="1" id="prodPrice" name="price" class="form-control" value="{{ product.price if product else form.get('price', '') }}" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prodStock">Stock Quantity *</label>
+        <input type="number" min="0" id="prodStock" name="stock_quantity" class="form-control" value="{{ product.stock_quantity if product else form.get('stock_quantity', '10') }}" required />
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label" for="prodClayType">Clay / Product Type</label>
+        <input type="text" id="prodClayType" name="clay_type" class="form-control" placeholder="e.g., Natural Red Terracotta" value="{{ product.clay_type if product else form.get('clay_type', 'Natural Red Terracotta') }}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prodImageSelect">Select Existing Pottery Image</label>
+        <select id="prodImageSelect" name="image_url" class="form-control">
+          {% for img in available_images %}
+          <option value="{{ img }}" {% if (product and product.image_url == img) or (form.get('image_url') == img) %}selected{% endif %}>{{ img }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="prodImageUpload">Or Upload New Image (Optional, JPG/PNG/WEBP)</label>
+      <input type="file" id="prodImageUpload" name="image_file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="prodDesc">Description *</label>
+      <textarea id="prodDesc" name="description" rows="4" class="form-control" required>{{ product.description if product else form.get('description', '') }}</textarea>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 20px;">
+      <button type="submit" class="btn btn-primary">{{ 'Update Product' if product else 'Save Product' }}</button>
+      <a href="{{ url_for('admin.products') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

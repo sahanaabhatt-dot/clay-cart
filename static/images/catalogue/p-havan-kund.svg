@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290" width="480" height="580">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FDF0E8"/>
+    <stop offset="100%" stop-color="#F5DEC8"/>
+  </linearGradient>
+  <radialGradient id="shine" cx="30%" cy="25%" r="65%">
+    <stop offset="0%" stop-color="white" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="body_g" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#E8926A"/>
+    <stop offset="55%" stop-color="#C8622A"/>
+    <stop offset="100%" stop-color="#A04818"/>
+  </radialGradient>
+  
+</defs>
+<rect width="240" height="290" fill="url(#bg)"/>
+
+  <ellipse cx="120" cy="220" rx="52" ry="10" fill="#6B2E0A" opacity="0.14"/>
+  <!-- square base -->
+  <path d="M 68,215 L 68,145 Q 68,135 78,132 L 162,132 Q 172,135 172,145 L 172,215 Z"
+    fill="url(#body_g)" stroke="#A04818" stroke-width="1.5"/>
+  <path d="M 68,215 L 68,145 Q 68,135 78,132 L 162,132 Q 172,135 172,145 L 172,215 Z"
+    fill="url(#shine)"/>
+  <!-- steps pattern -->
+  <rect x="72" y="155" width="96" height="2" rx="0" fill="#6B2E0A" opacity="0.2"/>
+  <rect x="72" y="175" width="96" height="2" rx="0" fill="#6B2E0A" opacity="0.2"/>
+  <rect x="72" y="195" width="96" height="2" rx="0" fill="#6B2E0A" opacity="0.2"/>
+  <!-- fire inside -->
+  <path d="M 120,132 Q 110,115 112,98 Q 118,88 120,80 Q 122,88 128,98 Q 130,115 120,132 Z" fill="#E84020" opacity="0.9"/>
+  <path d="M 120,128 Q 114,115 116,102 Q 119,94 120,88 Q 121,94 124,102 Q 126,115 120,128 Z" fill="#FFB020"/>
+  <path d="M 120,124 Q 118,114 119,106 Q 120,100 120,96 Q 120,100 121,106 Q 122,114 120,124 Z" fill="#FFEE80"/>
+  <!-- decorative border -->
+  <rect x="68" y="132" width="104" height="8" rx="2" fill="#D4875A" opacity="0.5"/>
+<rect x="16" y="237" width="208" height="50" rx="8" fill="white" opacity="0.75"/>
+<text x="120" y="252" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="600" fill="#5A2D0C">Ritual Havan Kund</text>
+</svg>

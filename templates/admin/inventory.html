@@ -1,0 +1,51 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Inventory Management — CLAY CART Admin{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>Inventory Management</h1>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Update available stock quantities and monitor low-stock warnings.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Available Stock</th>
+          <th>Low Stock Warning</th>
+          <th>Update Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><strong>#{{ p.id }}</strong></td>
+          <td><strong>{{ p.name }}</strong></td>
+          <td><strong>{{ p.stock_quantity }}</strong> units</td>
+          <td>
+            {% if p.stock_quantity == 0 %}
+              <span class="stock-badge stock-out">Out of Stock</span>
+            {% elif p.stock_quantity <= 5 %}
+              <span class="stock-badge stock-low">Low Stock Warning</span>
+            {% else %}
+              <span class="stock-badge stock-in">Healthy</span>
+            {% endif %}
+          </td>
+          <td>
+            <form action="{{ url_for('admin.update_inventory', product_id=p.id) }}" method="post" style="display: flex; gap: 8px; align-items: center;">
+              <input type="number" name="stock_quantity" min="0" value="{{ p.stock_quantity }}" class="form-control" style="width: 96px; padding: 6px 10px;" required />
+              <button type="submit" class="btn btn-primary btn-sm">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
