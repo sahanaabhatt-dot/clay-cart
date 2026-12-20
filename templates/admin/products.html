@@ -5,14 +5,21 @@
 <div class="admin-topbar">
   <div>
     <h1>Product Management</h1>
-    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Add, edit, or remove handmade pottery products.</p>
+    <p style="color: var(--color-dark-muted); font-size: 0.92rem;">Add, edit, or remove handmade pottery products.</p>
   </div>
-  <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary">+ Add Product</a>
+  <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary btn-sm">+ Add Product</a>
 </div>
 
 <div class="admin-card">
+  <div class="admin-card-header">
+    <h2>All Products ({{ products|length }})</h2>
+    <div class="admin-search-bar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="form-control js-admin-filter" data-table="adminProductsTable" placeholder="Search by name, category, ID…" aria-label="Search products" />
+    </div>
+  </div>
   <div class="table-responsive">
-    <table class="data-table">
+    <table class="data-table" id="adminProductsTable">
       <thead>
         <tr>
           <th>ID</th>
@@ -29,7 +36,7 @@
         {% for p in products %}
         <tr>
           <td><strong>#{{ p.id }}</strong></td>
-          <td><img src="{{ url_for('static', filename='images/' + p.image_url) }}" alt="{{ p.name }}" class="thumb-sm" /></td>
+          <td><img src="{{ url_for('static', filename='images/' + p.image_url) }}" alt="{{ p.name }}" class="thumb-sm" loading="lazy" /></td>
           <td><strong>{{ p.name }}</strong></td>
           <td>{{ p.category_name }}</td>
           <td style="max-width: 260px; color: var(--color-dark-muted); font-size: 0.84rem;">
@@ -37,7 +44,9 @@
           </td>
           <td><strong>₹{{ "%.2f"|format(p.price) }}</strong></td>
           <td>
-            {% if p.stock_quantity <= 5 %}
+            {% if p.stock_quantity == 0 %}
+              <span class="stock-badge stock-out">0</span>
+            {% elif p.stock_quantity <= 5 %}
               <span class="stock-badge stock-low">{{ p.stock_quantity }}</span>
             {% else %}
               <span class="stock-badge stock-in">{{ p.stock_quantity }}</span>

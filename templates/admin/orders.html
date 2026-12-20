@@ -5,13 +5,20 @@
 <div class="admin-topbar">
   <div>
     <h1>Order Management</h1>
-    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Review customer orders and update fulfillment or payment statuses.</p>
+    <p style="color: var(--color-dark-muted); font-size: 0.92rem;">Review customer orders and update fulfillment or payment statuses.</p>
   </div>
 </div>
 
 <div class="admin-card">
+  <div class="admin-card-header">
+    <h2>Customer Orders ({{ orders|length }})</h2>
+    <div class="admin-search-bar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="form-control js-admin-filter" data-table="adminOrdersTable" placeholder="Search order ID, customer, city…" aria-label="Search orders" />
+    </div>
+  </div>
   <div class="table-responsive">
-    <table class="data-table">
+    <table class="data-table" id="adminOrdersTable">
       <thead>
         <tr>
           <th>Order ID</th>

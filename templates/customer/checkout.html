@@ -3,48 +3,60 @@
 
 {% block extra_css %}
 <style>
-.co-wrap { display:grid; grid-template-columns:1.1fr 0.9fr; gap:28px; align-items:start; }
+.co-wrap { display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; align-items:start; }
+.co-card-head { display:flex; align-items:center; gap:10px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--color-border); }
+.co-card-icon { width:38px; height:38px; border-radius:11px; background:var(--color-primary-light); color:var(--color-primary); display:grid; place-items:center; flex:none; }
+.co-card-head h2 { font-family:var(--font-display); font-size:1.3rem; margin:0; }
 
 /* Payment method selector */
 .pay-methods { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:22px; }
-.pay-method-card { border:2px solid var(--color-border); border-radius:var(--radius-lg); padding:18px 16px; cursor:pointer; background:#fff; transition:border-color .2s,background .2s; display:flex; align-items:center; gap:14px; }
-.pay-method-card.selected { border-color:var(--color-primary); background:var(--color-primary-light); }
+.pay-method-card { border:2px solid var(--color-border); border-radius:var(--radius-lg); padding:16px; cursor:pointer; background:#fff; transition:border-color .2s, background .2s, box-shadow .2s; display:flex; align-items:center; gap:12px; }
+.pay-method-card:hover { border-color:rgba(182,94,60,0.45); }
+.pay-method-card.selected { border-color:var(--color-primary); background:var(--color-primary-light); box-shadow:var(--shadow-xs); }
 .pay-method-card input[type=radio] { accent-color:var(--color-primary); width:18px; height:18px; flex:none; }
-.pay-method-icon { font-size:1.8rem; flex:none; }
+.pay-method-icon { width:40px; height:40px; border-radius:10px; background:var(--color-secondary); color:var(--color-primary); display:grid; place-items:center; flex:none; }
+.pay-method-card.selected .pay-method-icon { background:#fff; }
 .pay-method-label strong { display:block; font-size:0.95rem; font-weight:700; color:var(--color-dark); }
 .pay-method-label span { font-size:0.78rem; color:var(--color-dark-muted); }
 
 /* UPI section */
-.upi-section { background:var(--color-secondary); border-radius:var(--radius-md); padding:18px; margin-bottom:4px; }
-.upi-apps { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
-.upi-app-btn { display:flex; align-items:center; gap:8px; padding:10px 16px; border:2px solid var(--color-border); border-radius:var(--radius-md); background:#fff; cursor:pointer; font-size:0.85rem; font-weight:700; transition:border-color .2s,background .2s; }
+.upi-section { background:var(--color-secondary); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:20px; margin-bottom:4px; }
+.upi-apps { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:16px; }
+.upi-app-btn { display:flex; align-items:center; gap:10px; padding:11px 14px; border:2px solid var(--color-border); border-radius:var(--radius-md); background:#fff; cursor:pointer; font-size:0.86rem; font-weight:700; color:var(--color-dark); transition:border-color .2s, background .2s, transform .15s; }
+.upi-app-btn:hover { border-color:rgba(182,94,60,0.5); transform:translateY(-1px); }
 .upi-app-btn.selected { border-color:var(--color-primary); background:var(--color-primary-light); color:var(--color-primary); }
-.upi-or-divider { display:flex; align-items:center; gap:10px; margin:14px 0; color:var(--color-dark-muted); font-size:0.8rem; }
+.upi-dot { width:12px; height:12px; border-radius:50%; flex:none; }
+.upi-or-divider { display:flex; align-items:center; gap:10px; margin:14px 0; color:var(--color-dark-muted); font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; }
 .upi-or-divider::before,.upi-or-divider::after { content:''; flex:1; height:1px; background:var(--color-border); }
 .upi-id-row { display:flex; gap:10px; }
 .upi-id-row input { flex:1; }
-.upi-verify-msg { font-size:0.82rem; margin-top:6px; font-weight:600; }
+.upi-verify-msg { font-size:0.82rem; margin-top:8px; font-weight:600; }
 
 /* COD section */
-.cod-section { background:#f0f7ee; border:1.5px solid #c3dfc0; border-radius:var(--radius-md); padding:18px; display:flex; gap:14px; align-items:flex-start; }
+.cod-section { background:var(--color-success-bg); border:1.5px solid rgba(79,114,69,0.28); border-radius:var(--radius-md); padding:18px; display:flex; gap:14px; align-items:flex-start; }
+.cod-icon-wrap { width:44px; height:44px; border-radius:12px; background:#fff; color:var(--color-success); display:grid; place-items:center; flex:none; }
+
+/* Order summary thumbnails */
+.co-item-row { display:flex; align-items:center; gap:12px; }
+.co-item-thumb { width:52px; height:52px; border-radius:10px; object-fit:cover; border:1px solid var(--color-border); background:var(--color-secondary); flex:none; }
 
 /* Pay button */
-.pay-now-btn { width:100%; padding:17px; font-size:1.05rem; font-weight:700; border:none; border-radius:var(--radius-md); background:linear-gradient(135deg,var(--color-primary),#9C4E30); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 22px rgba(156,78,48,0.32); transition:transform .2s,box-shadow .2s; margin-top:20px; font-family:var(--font-body); }
+.pay-now-btn { width:100%; padding:17px; font-size:1.02rem; font-weight:700; border:none; border-radius:var(--radius-pill); background:linear-gradient(135deg,var(--color-primary),#9C4E30); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 22px rgba(156,78,48,0.32); transition:transform .2s, box-shadow .2s; margin-top:20px; font-family:var(--font-body); }
 .pay-now-btn:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(156,78,48,0.4); }
 
 /* Secure row */
-.secure-row { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:12px; flex-wrap:wrap; }
-.secure-badge { display:inline-flex; align-items:center; gap:5px; font-size:0.74rem; color:var(--color-dark-muted); font-weight:600; }
+.secure-row { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:14px; flex-wrap:wrap; }
+.secure-badge { display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; color:var(--color-dark-muted); font-weight:600; }
 
 /* Modal */
-.pay-modal-overlay { display:none; position:fixed; inset:0; background:rgba(20,12,8,.7); z-index:1000; align-items:center; justify-content:center; }
+.pay-modal-overlay { display:none; position:fixed; inset:0; background:rgba(20,12,8,.72); z-index:1000; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
 .pay-modal-overlay.show { display:flex; }
 .pay-modal { background:#fff; border-radius:var(--radius-xl); padding:40px 32px; text-align:center; max-width:360px; width:92%; box-shadow:0 24px 60px rgba(0,0,0,.25); }
 .pay-spinner { width:54px; height:54px; border:4px solid var(--color-border); border-top-color:var(--color-primary); border-radius:50%; animation:spin .9s linear infinite; margin:0 auto 20px; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
 @media(max-width:900px){ .co-wrap{ grid-template-columns:1fr; } }
-@media(max-width:520px){ .pay-methods{ grid-template-columns:1fr; } .upi-apps{ gap:8px; } }
+@media(max-width:520px){ .pay-methods, .upi-apps{ grid-template-columns:1fr; } .upi-id-row{ flex-direction:column; } }
 </style>
 {% endblock %}
 
@@ -57,6 +69,14 @@
       <span>Checkout</span>
     </div>
     <h1>Checkout</h1>
+
+    <div class="flow-steps" style="justify-content:flex-start;">
+      <a href="{{ url_for('customer.cart') }}" class="flow-step done"><span class="flow-step-num">✓</span>Cart</a>
+      <span class="flow-step-line" aria-hidden="true"></span>
+      <span class="flow-step active"><span class="flow-step-num">2</span>Shipping &amp; Payment</span>
+      <span class="flow-step-line" aria-hidden="true"></span>
+      <span class="flow-step"><span class="flow-step-num">3</span>Confirmation</span>
+    </div>
   </div>
 </section>
 
@@ -68,7 +88,7 @@
     <div class="alert alert-error" id="checkoutClientError" style="display:none;"></div>
 
     <form action="{{ url_for('customer.checkout') }}" method="post" id="checkoutForm">
-      <input type="hidden" name="payment_method" id="paymentMethodField" value="Cash on Delivery" />
+      <input type="hidden" name="payment_method" id="paymentMethodField" value="UPI" />
 
       <div class="co-wrap">
 
@@ -77,11 +97,14 @@
 
           <!-- Shipping -->
           <div class="card-box">
-            <h2 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:18px;">
-              📦 Shipping Details
-            </h2>
+            <div class="co-card-head">
+              <span class="co-card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <h2>Shipping Details</h2>
+            </div>
 
-            {% if current_customer %}
+            {% if current_customer and saved_addresses %}
             <div class="form-group">
               <label class="form-label" for="savedAddressSelect">Use saved address</label>
               <select id="savedAddressSelect" class="form-control">
@@ -129,16 +152,18 @@
               <div class="form-group">
                 <label class="form-label" for="shipCity">City *</label>
                 <input type="text" id="shipCity" name="city" class="form-control"
+                  placeholder="e.g., Bengaluru"
                   value="{{ form.get('city', '') }}" required />
               </div>
               <div class="form-group">
                 <label class="form-label" for="shipState">State *</label>
                 <input type="text" id="shipState" name="state" class="form-control"
+                  placeholder="e.g., Karnataka"
                   value="{{ form.get('state', '') }}" required />
               </div>
             </div>
 
-            <div class="form-group" style="max-width:200px;">
+            <div class="form-group" style="max-width:220px; margin-bottom:0;">
               <label class="form-label" for="shipPin">PIN Code *</label>
               <input type="text" id="shipPin" name="pincode" class="form-control"
                 maxlength="6" placeholder="6-digit PIN"
@@ -148,23 +173,30 @@
 
           <!-- Payment -->
           <div class="card-box">
-            <h2 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:20px;">
-              💳 Payment Method
-            </h2>
+            <div class="co-card-head">
+              <span class="co-card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </span>
+              <h2>Payment Method</h2>
+            </div>
 
             <!-- Method selector -->
             <div class="pay-methods">
               <label class="pay-method-card selected" id="methodUPI" onclick="selectMethod('upi')">
                 <input type="radio" name="_pm_ui" value="upi" checked />
-                <span class="pay-method-icon">📱</span>
+                <span class="pay-method-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </span>
                 <div class="pay-method-label">
                   <strong>UPI</strong>
-                  <span>GPay, PhonePe, Paytm & more</span>
+                  <span>GPay, PhonePe, Paytm &amp; more</span>
                 </div>
               </label>
               <label class="pay-method-card" id="methodCOD" onclick="selectMethod('cod')">
                 <input type="radio" name="_pm_ui" value="cod" />
-                <span class="pay-method-icon">💵</span>
+                <span class="pay-method-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                </span>
                 <div class="pay-method-label">
                   <strong>Cash on Delivery</strong>
                   <span>Pay when order arrives</span>
@@ -174,25 +206,25 @@
 
             <!-- UPI Panel -->
             <div id="panelUPI" class="upi-section">
-              <p style="font-size:0.85rem;font-weight:600;color:var(--color-dark);margin-bottom:12px;">
-                Choose your UPI app:
+              <p style="font-size:0.86rem;font-weight:700;color:var(--color-dark);margin-bottom:12px;">
+                Choose your preferred UPI app:
               </p>
               <div class="upi-apps">
                 <button type="button" class="upi-app-btn" id="app-gpay" onclick="selectApp('gpay')">
-                  <span style="font-size:1.5rem;">🟢</span> Google Pay
+                  <span class="upi-dot" style="background:#34A853;"></span> Google Pay
                 </button>
                 <button type="button" class="upi-app-btn" id="app-phonepe" onclick="selectApp('phonepe')">
-                  <span style="font-size:1.5rem;">🟣</span> PhonePe
+                  <span class="upi-dot" style="background:#5F259F;"></span> PhonePe
                 </button>
                 <button type="button" class="upi-app-btn" id="app-paytm" onclick="selectApp('paytm')">
-                  <span style="font-size:1.5rem;">🔵</span> Paytm
+                  <span class="upi-dot" style="background:#00BAF2;"></span> Paytm
                 </button>
                 <button type="button" class="upi-app-btn" id="app-bhim" onclick="selectApp('bhim')">
-                  <span style="font-size:1.5rem;">🇮🇳</span> BHIM UPI
+                  <span class="upi-dot" style="background:#F26522;"></span> BHIM UPI
                 </button>
               </div>
 
-              <div class="upi-or-divider">OR enter UPI ID</div>
+              <div class="upi-or-divider">or enter UPI ID</div>
 
               <div class="upi-id-row">
                 <input type="text" id="upiIdInput" class="form-control"
@@ -206,13 +238,15 @@
 
             <!-- COD Panel -->
             <div id="panelCOD" class="cod-section" style="display:none;">
-              <span style="font-size:2.2rem;">💵</span>
+              <span class="cod-icon-wrap" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+              </span>
               <div>
-                <strong style="font-size:1rem;display:block;margin-bottom:6px;">
+                <strong style="font-size:1rem;display:block;margin-bottom:4px;color:var(--color-dark);">
                   Cash on Delivery
                 </strong>
-                <p style="font-size:0.88rem;color:var(--color-dark-muted);line-height:1.65;margin:0;">
-                  Pay in cash when your order is delivered to your doorstep.
+                <p style="font-size:0.88rem;color:var(--color-dark-muted);line-height:1.6;margin:0;">
+                  Pay in cash when your handcrafted pottery is delivered to your doorstep.
                   No advance payment required. Available across India.
                 </p>
               </div>
@@ -220,34 +254,49 @@
 
             <!-- Pay button -->
             <button type="button" class="pay-now-btn" onclick="handlePayment()">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              <span id="payBtnLabel">Pay via UPI</span>
+              <span id="payBtnLabel">Pay via UPI — ₹{{ "{:,.2f}".format(cart_total) }}</span>
             </button>
 
             <!-- Security -->
-            <div class="secure-row" style="margin-top:14px;">
-              <span class="secure-badge">🔒 100% Secure Checkout</span>
-              <span class="secure-badge">🛡️ Buyer Protection</span>
-              <span class="secure-badge">✅ Safe & Trusted</span>
+            <div class="secure-row">
+              <span class="secure-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Secure Checkout
+              </span>
+              <span class="secure-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Safe Packaging Guarantee
+              </span>
+              <span class="secure-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                Verified Artisan Store
+              </span>
             </div>
           </div>
 
         </div>
 
         <!-- ── RIGHT: Order Summary ── -->
-        <aside class="card-box" style="position:sticky;top:100px;">
-          <h2 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:18px;">
-            🧾 Order Summary
-          </h2>
+        <aside class="card-box" style="position:sticky;top:96px;">
+          <div class="co-card-head">
+            <span class="co-card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </span>
+            <h2>Order Summary</h2>
+          </div>
 
           <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px;
-                      border-bottom:1px solid var(--color-border);padding-bottom:16px;">
+                      border-bottom:1px solid var(--color-border);padding-bottom:18px;">
             {% for item in cart_items %}
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-              <div style="min-width:0;">
+            <div class="co-item-row">
+              {% if item.image_url %}
+              <img src="{{ url_for('static', filename='images/' + item.image_url) }}" alt="{{ item.name }}" class="co-item-thumb" />
+              {% endif %}
+              <div style="flex:1;min-width:0;">
                 <div style="font-weight:600;font-size:0.92rem;font-family:var(--font-display);
                             white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                   {{ item.name }}
@@ -269,27 +318,32 @@
           </div>
           <div class="summary-row">
             <span>Delivery</span>
-            <span style="color:var(--color-accent);font-weight:700;">FREE</span>
+            <span style="color:var(--color-success);font-weight:700;">FREE</span>
           </div>
           <div class="summary-row">
-            <span>Packaging</span>
-            <span style="color:var(--color-accent);font-weight:700;">FREE</span>
+            <span>Artisan Packaging</span>
+            <span style="color:var(--color-success);font-weight:700;">FREE</span>
           </div>
-          <div class="summary-row summary-total" style="font-size:1.2rem;">
+          <div class="summary-row summary-total">
             <span>Total</span>
             <span style="color:var(--color-primary);font-weight:800;">
               ₹{{ "{:,.2f}".format(cart_total) }}
             </span>
           </div>
 
-          <div style="margin-top:16px;padding:12px 14px;background:var(--color-secondary);
-                      border-radius:var(--radius-md);font-size:0.82rem;color:var(--color-dark-muted);">
-            🏺 Artisan-packed with care.<br>
-            📅 Estimated delivery: <strong>3–7 business days</strong>
+          <div class="summary-trust-list">
+            <div class="summary-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>
+              <span>Artisan-packed with protective cushioning</span>
+            </div>
+            <div class="summary-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Estimated delivery: <strong>3–7 business days</strong></span>
+            </div>
           </div>
 
           <a href="{{ url_for('customer.cart') }}" class="btn btn-secondary btn-block"
-             style="margin-top:14px;">← Back to Cart</a>
+             style="margin-top:16px;">← Back to Cart</a>
         </aside>
 
       </div>
@@ -298,7 +352,7 @@
 </section>
 
 <!-- Processing Modal -->
-<div class="pay-modal-overlay" id="payModal">
+<div class="pay-modal-overlay" id="payModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="pay-modal">
     <div id="modalBody">
       <div class="pay-spinner"></div>
@@ -316,6 +370,7 @@
 <script>
 var currentMethod = 'upi';
 var selectedApp = null;
+var totalFormatted = '₹{{ "{:,.2f}".format(cart_total) }}';
 
 /* ── Method selection ── */
 function selectMethod(method) {
@@ -324,12 +379,12 @@ function selectMethod(method) {
   document.getElementById('methodUPI').classList.toggle('selected', method === 'upi');
   document.getElementById('methodCOD').classList.toggle('selected', method === 'cod');
   document.getElementById('panelUPI').style.display  = method === 'upi' ? 'block' : 'none';
-  document.getElementById('panelCOD').style.display  = method === 'cod' ? 'block' : 'none';
+  document.getElementById('panelCOD').style.display  = method === 'cod' ? 'flex' : 'none';
 
   document.getElementById('paymentMethodField').value =
     method === 'upi' ? 'UPI' : 'Cash on Delivery';
   document.getElementById('payBtnLabel').textContent =
-    method === 'upi' ? 'Pay via UPI' : 'Place Order (Pay on Delivery)';
+    method === 'upi' ? ('Pay via UPI — ' + totalFormatted) : ('Place Order (COD) — ' + totalFormatted);
 }
 
 /* ── UPI app selection ── */
@@ -346,7 +401,6 @@ function selectApp(app) {
 function verifyUPIId() {
   var val = document.getElementById('upiIdInput').value.trim();
   var msg = document.getElementById('upiVerifyMsg');
-  /* Basic UPI ID format: something@something */
   var valid = /^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(val);
   msg.style.display = 'block';
   if (valid) {
@@ -377,7 +431,7 @@ function validateShipping() {
     var el = document.getElementById(checks[i][0]);
     if (!el.value.trim()) {
       errBox.textContent = checks[i][1];
-      errBox.style.display = 'block';
+      errBox.style.display = 'flex';
       el.focus();
       return false;
     }
@@ -386,14 +440,14 @@ function validateShipping() {
   var phone = document.getElementById('shipPhone').value.trim();
   if (!/^[0-9]{10}$/.test(phone)) {
     errBox.textContent = 'Phone number must be exactly 10 digits.';
-    errBox.style.display = 'block';
+    errBox.style.display = 'flex';
     return false;
   }
 
   var pin = document.getElementById('shipPin').value.trim();
   if (!/^[0-9]{6}$/.test(pin)) {
     errBox.textContent = 'PIN code must be exactly 6 digits.';
-    errBox.style.display = 'block';
+    errBox.style.display = 'flex';
     return false;
   }
 
@@ -405,42 +459,39 @@ function handlePayment() {
   if (!validateShipping()) { return; }
 
   if (currentMethod === 'cod') {
-    /* COD — place order directly */
     document.getElementById('paymentMethodField').value = 'Cash on Delivery';
     document.getElementById('checkoutForm').submit();
     return;
   }
 
-  /* UPI — validate selection */
   var upiId = document.getElementById('upiIdInput').value.trim();
   var errBox = document.getElementById('checkoutClientError');
 
   if (!selectedApp && !upiId) {
     errBox.textContent = 'Please select a UPI app or enter your UPI ID to continue.';
-    errBox.style.display = 'block';
+    errBox.style.display = 'flex';
     return;
   }
 
   if (upiId && !/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upiId)) {
     errBox.textContent = 'Please enter a valid UPI ID before paying.';
-    errBox.style.display = 'block';
+    errBox.style.display = 'flex';
     return;
   }
 
-  /* Show processing modal */
   var modal   = document.getElementById('payModal');
   var title   = document.getElementById('modalTitle');
   var msg     = document.getElementById('modalMsg');
 
   var appNames = { gpay:'Google Pay', phonepe:'PhonePe', paytm:'Paytm', bhim:'BHIM UPI', manual:'UPI' };
-  var appName  = appNames[selectedApp] || (upiId ? 'UPI' : 'UPI');
+  var appName  = appNames[selectedApp] || 'UPI';
 
   modal.classList.add('show');
 
   var steps = [
-    { t:'Initiating ' + appName + ' payment…',   m:'Connecting to UPI network' },
-    { t:'Sending payment request…',               m:'Waiting for your approval in ' + appName },
-    { t:'Verifying transaction…',                 m:'Confirming with bank' }
+    { t:'Initiating ' + appName + ' payment…', m:'Connecting to UPI network' },
+    { t:'Sending payment request…',             m:'Waiting for your approval in ' + appName },
+    { t:'Verifying transaction…',               m:'Confirming with bank' }
   ];
 
   var step = 0;
@@ -454,14 +505,14 @@ function handlePayment() {
       msg.textContent   = steps[step].m;
     } else {
       clearInterval(interval);
-      title.textContent = '✅ Payment Received!';
-      msg.textContent   = 'Placing your order…';
+      title.textContent = 'Payment Received!';
+      msg.textContent   = 'Placing your pottery order…';
       document.getElementById('paymentMethodField').value = 'UPI';
       setTimeout(function() {
         document.getElementById('checkoutForm').submit();
-      }, 1000);
+      }, 900);
     }
-  }, 1200);
+  }, 1100);
 }
 
 /* ── Saved address autofill ── */

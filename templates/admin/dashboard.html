@@ -5,51 +5,91 @@
 <div class="admin-topbar">
   <div>
     <h1>Dashboard Overview</h1>
-    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Monitor pottery inventory, categories, and customer orders.</p>
+    <p style="color: var(--color-dark-muted); font-size: 0.92rem;">Monitor pottery inventory, categories, stock health, and customer orders at a glance.</p>
   </div>
-  <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary btn-sm">+ Add New Product</a>
+  <div class="admin-topbar-actions">
+    <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary btn-sm">Manage Orders</a>
+    <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary btn-sm">+ Add New Product</a>
+  </div>
 </div>
 
-<!-- Overview Cards -->
+<!-- Overview KPI Cards -->
 <div class="stats-grid">
   <div class="stat-card">
     <div>
       <div class="stat-card-label">Total Products</div>
       <div class="stat-card-value">{{ stats.total_products }}</div>
+      <a href="{{ url_for('admin.products') }}" class="stat-card-sub">View catalogue →</a>
     </div>
     <div class="stat-icon" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
     </div>
   </div>
 
-  <div class="stat-card">
+  <div class="stat-card accent-olive">
     <div>
-      <div class="stat-card-label">Total Categories</div>
+      <div class="stat-card-label">Categories</div>
       <div class="stat-card-value">{{ stats.total_categories }}</div>
+      <a href="{{ url_for('admin.categories') }}" class="stat-card-sub" style="color: var(--color-accent);">Manage collections →</a>
     </div>
     <div class="stat-icon" style="background-color: var(--color-accent-light); color: var(--color-accent);" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
     </div>
   </div>
 
-  <div class="stat-card">
+  <div class="stat-card accent-dark">
     <div>
       <div class="stat-card-label">Total Orders</div>
       <div class="stat-card-value">{{ stats.total_orders }}</div>
+      <a href="{{ url_for('admin.orders') }}" class="stat-card-sub" style="color: var(--color-dark);">Track fulfillment →</a>
     </div>
-    <div class="stat-icon" aria-hidden="true">
+    <div class="stat-icon" style="background-color: var(--color-secondary); color: var(--color-dark);" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
     </div>
   </div>
 
-  <div class="stat-card">
+  <div class="stat-card accent-warning">
     <div>
-      <div class="stat-card-label">Low Stock Products</div>
+      <div class="stat-card-label">Low Stock Alerts</div>
       <div class="stat-card-value" style="color: var(--color-warning);">{{ stats.low_stock_count }}</div>
+      <a href="{{ url_for('admin.inventory') }}" class="stat-card-sub" style="color: var(--color-warning);">Restock items →</a>
     </div>
     <div class="stat-icon" style="background-color: var(--color-warning-bg); color: var(--color-warning);" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     </div>
+  </div>
+</div>
+
+<!-- Visual Analytics Charts (Pure SVG / CSS / JS, driven by live template data) -->
+<div class="admin-charts-grid">
+  <!-- Chart 1: Order Status Donut -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2>Order Status Breakdown</h2>
+      <span class="status-pill status-processing">{{ stats.total_orders }} total</span>
+    </div>
+    <div class="donut-chart-wrap" id="orderDonutWrap">
+      <svg class="donut-svg" viewBox="0 0 120 120" id="orderDonutSvg" role="img" aria-label="Order status distribution chart"></svg>
+      <div class="donut-legend" id="orderDonutLegend"></div>
+    </div>
+  </div>
+
+  <!-- Chart 2: Stock Health Bars -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2>Inventory Health</h2>
+      <a href="{{ url_for('admin.inventory') }}" style="font-size:0.8rem; font-weight:600; color:var(--color-primary);">Update →</a>
+    </div>
+    <div class="bar-chart-list" id="stockHealthChart"></div>
+  </div>
+
+  <!-- Chart 3: Products by Category -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2>Top Categories (Listed)</h2>
+      <a href="{{ url_for('admin.categories') }}" style="font-size:0.8rem; font-weight:600; color:var(--color-primary);">All →</a>
+    </div>
+    <div class="bar-chart-list" id="categoryBarsChart"></div>
   </div>
 </div>
 
@@ -75,12 +115,12 @@
           <tr>
             <td><strong>#CC-{{ "%05d"|format(order.id) }}</strong></td>
             <td>{{ order.customer_name }}</td>
-            <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+            <td><strong>₹{{ "%.2f"|format(order.total_amount) }}</strong></td>
             <td><span class="status-pill status-{{ order.order_status|lower }}">{{ order.order_status }}</span></td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="4" style="text-align:center; color: var(--color-dark-muted);">No orders placed yet.</td>
+            <td colspan="4" style="text-align:center; padding: 26px; color: var(--color-dark-muted);">No orders placed yet.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -98,7 +138,7 @@
       {% if low_stock_products %}
       <ul style="display: flex; flex-direction: column; gap: 10px;">
         {% for item in low_stock_products %}
-        <li style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background-color: var(--color-warning-bg); border-radius: var(--radius-sm);">
+        <li style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 14px; background-color: var(--color-warning-bg); border: 1px solid rgba(181,118,34,0.18); border-radius: var(--radius-md);">
           <div>
             <strong style="font-size: 0.9rem;">{{ item.name }}</strong>
             <div style="font-size: 0.78rem; color: var(--color-dark-muted);">ID #{{ item.id }}</div>
@@ -110,19 +150,22 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p style="color: var(--color-dark-muted); font-size: 0.9rem;">All products have healthy stock levels.</p>
+      <div style="padding:18px; border-radius:var(--radius-md); background:var(--color-success-bg); color:var(--color-success); font-size:0.9rem; font-weight:600; display:flex; align-items:center; gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+        All products have healthy stock levels.
+      </div>
       {% endif %}
     </div>
 
     <div class="admin-card">
       <div class="admin-card-header">
-        <h2>Order Status Overview</h2>
+        <h2>Order Status Counts</h2>
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
         {% for status_name, count in order_status_counts.items() %}
-        <div style="padding: 12px; background-color: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm);">
-          <div style="font-size: 0.8rem; color: var(--color-dark-muted);">{{ status_name }}</div>
-          <strong style="font-size: 1.3rem;">{{ count }}</strong>
+        <div style="padding: 13px 14px; background-color: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size: 0.82rem; color: var(--color-dark-muted); font-weight:600;">{{ status_name }}</span>
+          <strong style="font-family:var(--font-display); font-size: 1.35rem; color:var(--color-dark);">{{ count }}</strong>
         </div>
         {% endfor %}
       </div>
@@ -134,10 +177,14 @@
 <div class="admin-card">
   <div class="admin-card-header">
     <h2>Product Inventory Summary</h2>
+    <div class="admin-search-bar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="form-control js-admin-filter" data-table="dashInventoryTable" placeholder="Search products or category…" aria-label="Search inventory summary" />
+    </div>
     <a href="{{ url_for('admin.products') }}" class="btn btn-secondary btn-sm">All Products</a>
   </div>
   <div class="table-responsive">
-    <table class="data-table">
+    <table class="data-table" id="dashInventoryTable">
       <thead>
         <tr>
           <th>ID</th>
@@ -153,7 +200,7 @@
           <td>#{{ p.id }}</td>
           <td><strong>{{ p.name }}</strong></td>
           <td>{{ p.category_name }}</td>
-          <td>₹{{ "%.2f"|format(p.price) }}</td>
+          <td><strong>₹{{ "%.2f"|format(p.price) }}</strong></td>
           <td>
             {% if p.stock_quantity > 10 %}
               <span class="stock-badge stock-in">{{ p.stock_quantity }} units</span>
@@ -169,4 +216,117 @@
     </table>
   </div>
 </div>
+
+<!-- Data island for client-side SVG charts -->
+<script type="application/json" id="adminChartData">
+{
+  "orderStatuses": {{ order_status_counts | tojson }},
+  "inventory": [
+    {% for p in inventory_summary %}
+      { "category": {{ p.category_name | tojson }}, "stock": {{ p.stock_quantity | int }} }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var raw = document.getElementById('adminChartData');
+  if (!raw) return;
+  var data;
+  try { data = JSON.parse(raw.textContent); } catch (e) { return; }
+
+  /* 1. Order Status Donut Chart (Pure SVG) */
+  var svg = document.getElementById('orderDonutSvg');
+  var legend = document.getElementById('orderDonutLegend');
+  var statusColors = {
+    Pending: '#B57622',
+    Processing: '#355C8C',
+    Shipped: '#78815A',
+    Delivered: '#4F7245',
+    Cancelled: '#B8423B'
+  };
+  var entries = Object.keys(data.orderStatuses || {}).map(function (k) {
+    return { name: k, value: Number(data.orderStatuses[k] || 0), color: statusColors[k] || '#B65E3C' };
+  });
+  var totalOrders = entries.reduce(function (s, e) { return s + e.value; }, 0);
+  var r = 44, cx = 60, cy = 60, circ = 2 * Math.PI * r;
+
+  if (svg && legend) {
+    var html = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#F5EBDD" stroke-width="16"></circle>';
+    if (totalOrders > 0) {
+      var offset = 0;
+      entries.forEach(function (e) {
+        if (e.value <= 0) return;
+        var seg = (e.value / totalOrders) * circ;
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + e.color + '" stroke-width="16" ' +
+                'stroke-dasharray="' + seg.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" ' +
+                'transform="rotate(-90 ' + cx + ' ' + cy + ')"><title>' + e.name + ': ' + e.value + '</title></circle>';
+        offset += seg;
+      });
+    }
+    html += '<text x="60" y="57" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="22" font-weight="700" fill="#4A3026">' + totalOrders + '</text>';
+    html += '<text x="60" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6E5246" letter-spacing="0.08em">ORDERS</text>';
+    svg.innerHTML = html;
+
+    legend.innerHTML = entries.map(function (e) {
+      var pct = totalOrders > 0 ? Math.round((e.value / totalOrders) * 100) : 0;
+      return '<div class="legend-item">' +
+               '<span class="legend-label"><span class="legend-swatch" style="background:' + e.color + ';"></span>' + e.name + '</span>' +
+               '<strong>' + e.value + ' <span style="color:var(--color-dark-muted);font-weight:500;">(' + pct + '%)</span></strong>' +
+             '</div>';
+    }).join('');
+  }
+
+  /* 2. Stock Health Bars */
+  var healthEl = document.getElementById('stockHealthChart');
+  var inv = data.inventory || [];
+  var healthy = inv.filter(function (i) { return i.stock > 10; }).length;
+  var low     = inv.filter(function (i) { return i.stock > 0 && i.stock <= 10; }).length;
+  var out     = inv.filter(function (i) { return i.stock === 0; }).length;
+  var invTot  = Math.max(inv.length, 1);
+
+  if (healthEl) {
+    var hRows = [
+      { label: 'Healthy Stock (> 10)', count: healthy, cls: 'fill-olive' },
+      { label: 'Low Stock (1 – 10)',   count: low,     cls: 'fill-warning' },
+      { label: 'Out of Stock (0)',     count: out,     cls: 'fill-danger' }
+    ];
+    healthEl.innerHTML = hRows.map(function (row) {
+      var pct = Math.round((row.count / invTot) * 100);
+      return '<div class="bar-row">' +
+               '<div class="bar-row-head"><span>' + row.label + '</span><strong>' + row.count + ' (' + pct + '%)</strong></div>' +
+               '<div class="bar-track"><div class="bar-fill ' + row.cls + '" style="width:' + pct + '%;"></div></div>' +
+             '</div>';
+    }).join('');
+  }
+
+  /* 3. Top Categories Bar Chart */
+  var catEl = document.getElementById('categoryBarsChart');
+  if (catEl) {
+    var catMap = {};
+    inv.forEach(function (i) {
+      catMap[i.category] = (catMap[i.category] || 0) + 1;
+    });
+    var sortedCats = Object.keys(catMap).map(function (name) {
+      return { name: name, count: catMap[name] };
+    }).sort(function (a, b) { return b.count - a.count; }).slice(0, 5);
+
+    var maxCat = sortedCats.length ? sortedCats[0].count : 1;
+    if (!sortedCats.length) {
+      catEl.innerHTML = '<p style="font-size:0.88rem;color:var(--color-dark-muted);">No product category data yet.</p>';
+    } else {
+      catEl.innerHTML = sortedCats.map(function (c) {
+        var pct = Math.round((c.count / maxCat) * 100);
+        return '<div class="bar-row">' +
+                 '<div class="bar-row-head"><span>' + c.name + '</span><strong>' + c.count + '</strong></div>' +
+                 '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
+               '</div>';
+      }).join('');
+    }
+  }
+});
+</script>
 {% endblock %}

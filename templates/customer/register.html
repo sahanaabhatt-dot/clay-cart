@@ -1,147 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Create Account — CLAY CART{% endblock %}
 
-{% block extra_css %}
-<style>
-  .auth-split {
-    min-height: calc(100vh - 160px);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .auth-split-left {
-    background: linear-gradient(135deg, #4A3026 0%, #B65E3C 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 56px 48px;
-    gap: 32px;
-    text-align: center;
-  }
-
-  .auth-split-left .auth-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-display);
-    font-size: 1.9rem;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: 0.05em;
-  }
-
-  .auth-split-left .auth-brand-mark {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.18);
-    display: grid;
-    place-items: center;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.35);
-  }
-
-  .auth-split-left .auth-pot-svg {
-    width: 160px;
-    height: 160px;
-    opacity: 0.92;
-  }
-
-  .auth-split-left .auth-tagline {
-    font-size: 1.08rem;
-    color: rgba(255,235,215,0.85);
-    font-style: italic;
-    max-width: 280px;
-    line-height: 1.6;
-    font-family: var(--font-display);
-  }
-
-  .auth-split-right {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 56px 48px;
-    background-color: var(--color-bg);
-  }
-
-  .auth-form-box {
-    width: 100%;
-    max-width: 460px;
-  }
-
-  .auth-form-box .auth-heading {
-    font-family: var(--font-display);
-    font-size: 1.9rem;
-    color: var(--color-dark);
-    margin-bottom: 6px;
-  }
-
-  .auth-form-box .auth-subheading {
-    font-size: 0.93rem;
-    color: var(--color-dark-muted);
-    margin-bottom: 28px;
-  }
-
-  @media (max-width: 768px) {
-    .auth-split {
-      grid-template-columns: 1fr;
-    }
-    .auth-split-left {
-      padding: 40px 24px;
-      gap: 20px;
-    }
-    .auth-split-left .auth-pot-svg {
-      width: 110px;
-      height: 110px;
-    }
-    .auth-split-right {
-      padding: 36px 20px;
-    }
-  }
-</style>
-{% endblock %}
-
 {% block content %}
 <div class="auth-split">
-  <!-- Left decorative panel -->
+  <!-- Left pottery showcase panel -->
   <div class="auth-split-left">
-    <div class="auth-brand">
-      <span class="auth-brand-mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 3h8l-1 3c2.5 1.8 4 4.5 4 7.5 0 4.2-3.1 7.5-7 7.5s-7-3.3-7-7.5c0-3 1.5-5.7 4-7.5L8 3z"/>
-          <path d="M7 12h10"/>
-        </svg>
-      </span>
-      CLAY CART
+    <img src="{{ url_for('static', filename='images/cooking.jpg') }}" alt="" class="auth-split-bg" aria-hidden="true" />
+    <div class="auth-split-scrim" aria-hidden="true"></div>
+    <div class="auth-split-inner">
+      <div class="auth-brand">
+        <span class="auth-brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3h8l-1 3c2.5 1.8 4 4.5 4 7.5 0 4.2-3.1 7.5-7 7.5s-7-3.3-7-7.5c0-3 1.5-5.7 4-7.5L8 3z"/>
+            <path d="M7 12h10"/>
+          </svg>
+        </span>
+        CLAY CART
+      </div>
+      <p class="auth-tagline">Join a community rooted in handmade craft.</p>
+      <p class="auth-split-desc">Create your free Clay Cart account to save your favourites, manage delivery addresses, and support traditional Indian artisans.</p>
+      <div class="auth-perks">
+        <div class="auth-perk">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>100% natural, lead-free river clayware</span>
+        </div>
+        <div class="auth-perk">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Free cushioned artisan packaging</span>
+        </div>
+        <div class="auth-perk">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Easy order history &amp; tracking</span>
+        </div>
+      </div>
     </div>
-
-    <!-- Inline SVG pot illustration -->
-    <svg class="auth-pot-svg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <!-- Pot body -->
-      <ellipse cx="80" cy="90" rx="52" ry="54" fill="#C4703E" opacity="0.9"/>
-      <!-- Highlight sheen -->
-      <ellipse cx="62" cy="66" rx="14" ry="22" fill="rgba(255,220,190,0.22)" transform="rotate(-18 62 66)"/>
-      <!-- Neck -->
-      <rect x="62" y="36" width="36" height="18" rx="6" fill="#A8562E"/>
-      <!-- Rim / lip -->
-      <ellipse cx="80" cy="38" rx="22" ry="6" fill="#8C4424"/>
-      <!-- Base -->
-      <ellipse cx="80" cy="140" rx="38" ry="8" fill="#8C4424" opacity="0.7"/>
-      <!-- Simple decorative band -->
-      <path d="M34 100 Q80 112 126 100" stroke="rgba(255,200,160,0.4)" stroke-width="2.5" fill="none"/>
-      <path d="M32 90 Q80 102 128 90" stroke="rgba(255,200,160,0.25)" stroke-width="2" fill="none"/>
-    </svg>
-
-    <p class="auth-tagline">"Handcrafted with earth. Made with heart."</p>
   </div>
 
   <!-- Right form panel -->
   <div class="auth-split-right">
-    <div class="auth-form-box">
+    <div class="auth-form-box" style="max-width: 490px;">
       <span class="section-eyebrow">Join the Clay Cart family</span>
       <h1 class="auth-heading">Create your account</h1>
-      <p class="auth-subheading">Register for faster checkout and order tracking.</p>
+      <p class="auth-subheading">Register for faster checkout and effortless order tracking.</p>
 
       {% if error %}
         <div class="alert alert-error">{{ error }}</div>
@@ -151,36 +51,77 @@
       <form action="{{ url_for('customer.register') }}" method="post" id="registerForm">
         <div class="form-group">
           <label class="form-label" for="regName">Full Name</label>
-          <input type="text" id="regName" name="full_name" class="form-control" placeholder="e.g., Aarav Sharma" value="{{ form.get('full_name', '') }}" required />
+          <div class="input-icon-wrap">
+            <span class="input-icon-lead" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            </span>
+            <input type="text" id="regName" name="full_name" class="form-control" placeholder="e.g., Aarav Sharma" value="{{ form.get('full_name', '') }}" autocomplete="name" required />
+          </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="regEmail">Email Address</label>
-          <input type="email" id="regEmail" name="email" class="form-control" placeholder="you@example.com" value="{{ form.get('email', '') }}" required />
+          <div class="input-icon-wrap">
+            <span class="input-icon-lead" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input type="email" id="regEmail" name="email" class="form-control" placeholder="you@example.com" value="{{ form.get('email', '') }}" autocomplete="email" required />
+          </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="regPhone">Phone Number (10 digits)</label>
-          <input type="tel" id="regPhone" name="phone" class="form-control" placeholder="9876543210" maxlength="10" value="{{ form.get('phone', '') }}" required />
+          <div class="input-icon-wrap">
+            <span class="input-icon-lead" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <input type="tel" id="regPhone" name="phone" class="form-control" placeholder="9876543210" maxlength="10" value="{{ form.get('phone', '') }}" autocomplete="tel" required />
+          </div>
         </div>
 
         <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label" for="regPass">Password</label>
-            <input type="password" id="regPass" name="password" class="form-control" placeholder="Min. 6 characters" required />
+            <div class="input-icon-wrap has-toggle">
+              <span class="input-icon-lead" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="regPass" name="password" class="form-control" placeholder="Min. 6 chars" autocomplete="new-password" required />
+              <button type="button" class="pass-toggle-btn js-toggle-pass" data-target="regPass" aria-label="Show password">
+                <svg class="eye-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+            <div class="pass-strength-row">
+              <div class="pass-strength-track"><div class="pass-strength-fill" id="passStrengthBar"></div></div>
+              <span class="pass-strength-label" id="passStrengthLabel"></span>
+            </div>
           </div>
+
           <div class="form-group">
             <label class="form-label" for="regConfirm">Confirm Password</label>
-            <input type="password" id="regConfirm" name="confirm_password" class="form-control" placeholder="Re-enter password" required />
+            <div class="input-icon-wrap has-toggle">
+              <span class="input-icon-lead" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="regConfirm" name="confirm_password" class="form-control" placeholder="Re-enter" autocomplete="new-password" required />
+              <button type="button" class="pass-toggle-btn js-toggle-pass" data-target="regConfirm" aria-label="Show password">
+                <svg class="eye-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">Create Account</button>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
+          Create Account
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
       </form>
 
-      <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--color-dark-muted);">
+      <p style="text-align: center; margin-top: 22px; font-size: 0.9rem; color: var(--color-dark-muted);">
         Already have an account?
-        <a href="{{ url_for('customer.login') }}" style="color: var(--color-primary); font-weight: 600;">Login here</a>
+        <a href="{{ url_for('customer.login') }}" style="color: var(--color-primary); font-weight: 700;">Login here</a>
       </p>
     </div>
   </div>

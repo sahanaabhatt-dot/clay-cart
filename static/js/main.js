@@ -1,5 +1,5 @@
 /**
- * CLAY CART — Frontend Interactions & Cart Management
+ * CLAY CART — Frontend Interactions, Animations & Cart Management
  */
 
 /* ── Reload on bfcache restore ───────────────────────────────────────── */
@@ -16,12 +16,20 @@ document.addEventListener('DOMContentLoaded', function () {
   initCartPageControls();
   initProductDetailQty();
   initFormValidations();
+  initScrollEffects();
+  initAlertDismiss();
+  initPasswordToggles();
+  initPasswordStrength();
+  initProductTabs();
+  initProductLightbox();
+  initContactInquiryForm();
 });
 
 /* ================================================================
-   NAVBAR — mobile menu · search drawer · account dropdown · suggestions
+   NAVBAR — sticky state · mobile menu · search drawer · account menu
    ================================================================ */
 function initNavbar() {
+  var navbar       = document.getElementById('siteNavbar');
   var mobileBtn    = document.getElementById('mobileMenuBtn');
   var navLinks     = document.getElementById('navLinks');
   var searchBtn    = document.getElementById('searchToggleBtn');
@@ -29,14 +37,34 @@ function initNavbar() {
   var accountBtn   = document.getElementById('accountDropdownBtn');
   var accountMenu  = document.getElementById('accountMenu');
 
+  /* ── Scrolled header elevation ── */
+  if (navbar) {
+    var onScroll = function () {
+      navbar.classList.toggle('scrolled', window.scrollY > 18);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   /* ── Mobile nav ── */
   if (mobileBtn && navLinks) {
-    mobileBtn.addEventListener('click', function () {
-      navLinks.classList.toggle('open');
+    mobileBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = navLinks.classList.toggle('open');
+      mobileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
+
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
     document.addEventListener('click', function (e) {
       if (!navLinks.contains(e.target) && !mobileBtn.contains(e.target)) {
         navLinks.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }
@@ -46,24 +74,33 @@ function initNavbar() {
     searchBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       var opening = !searchDrawer.classList.contains('open');
-      if (accountMenu) { accountMenu.classList.remove('open'); }
+      if (accountMenu) {
+        accountMenu.classList.remove('open');
+        if (accountBtn) accountBtn.setAttribute('aria-expanded', 'false');
+      }
       searchDrawer.classList.toggle('open');
+      searchBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
       if (opening) {
         var inp = searchDrawer.querySelector('input');
-        if (inp) { inp.focus(); }
+        if (inp) { setTimeout(function () { inp.focus(); }, 60); }
       }
     });
 
     document.addEventListener('click', function (e) {
       if (!searchDrawer.contains(e.target) && !searchBtn.contains(e.target)) {
         searchDrawer.classList.remove('open');
+        searchBtn.setAttribute('aria-expanded', 'false');
       }
     });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         searchDrawer.classList.remove('open');
-        if (accountMenu) { accountMenu.classList.remove('open'); }
+        searchBtn.setAttribute('aria-expanded', 'false');
+        if (accountMenu) {
+          accountMenu.classList.remove('open');
+          if (accountBtn) accountBtn.setAttribute('aria-expanded', 'false');
+        }
       }
     });
 
@@ -72,22 +109,7 @@ function initNavbar() {
     if (searchInput) {
       var suggestBox = document.createElement('div');
       suggestBox.id = 'searchSuggestBox';
-      suggestBox.style.cssText = [
-        'position:absolute',
-        'z-index:200',
-        'background:#fff',
-        'border:1px solid var(--color-border)',
-        'border-radius:var(--radius-md)',
-        'box-shadow:var(--shadow-md)',
-        'width:calc(100% - 48px)',
-        'max-width:632px',
-        'left:50%',
-        'transform:translateX(-50%)',
-        'display:none',
-        'overflow:hidden',
-        'top:100%',
-        'margin-top:4px'
-      ].join(';');
+      suggestBox.className = 'search-suggest-box';
       searchDrawer.style.position = 'relative';
       searchDrawer.appendChild(suggestBox);
 
@@ -115,20 +137,12 @@ function initNavbar() {
         }
 
         suggestBox.innerHTML = matches.map(function (s) {
-          return '<div class="sg-item" style="padding:10px 18px;cursor:pointer;font-size:0.9rem;' +
-                 'border-bottom:1px solid var(--color-border);">' + s + '</div>';
+          return '<div class="sg-item">' + s + '</div>';
         }).join('');
 
         suggestBox.style.display = 'block';
 
-        var items = suggestBox.querySelectorAll('.sg-item');
-        items.forEach(function (item) {
-          item.addEventListener('mouseover', function () {
-            item.style.background = 'var(--color-secondary)';
-          });
-          item.addEventListener('mouseout', function () {
-            item.style.background = '';
-          });
+        suggestBox.querySelectorAll('.sg-item').forEach(function (item) {
           item.addEventListener('mousedown', function (e) {
             e.preventDefault();
             searchInput.value = item.textContent;
@@ -151,16 +165,74 @@ function initNavbar() {
   if (accountBtn && accountMenu) {
     accountBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (searchDrawer) { searchDrawer.classList.remove('open'); }
-      accountMenu.classList.toggle('open');
+      if (searchDrawer) {
+        searchDrawer.classList.remove('open');
+        if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
+      }
+      var isOpen = accountMenu.classList.toggle('open');
+      accountBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     document.addEventListener('click', function (e) {
       if (!accountMenu.contains(e.target) && !accountBtn.contains(e.target)) {
         accountMenu.classList.remove('open');
+        accountBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }
+}
+
+/* ================================================================
+   SCROLL REVEAL ANIMATIONS & BACK TO TOP
+   ================================================================ */
+function initScrollEffects() {
+  var backBtn = document.getElementById('backToTopBtn');
+  if (backBtn) {
+    var toggleBackBtn = function () {
+      backBtn.classList.toggle('visible', window.scrollY > 420);
+    };
+    window.addEventListener('scroll', toggleBackBtn, { passive: true });
+    toggleBackBtn();
+    backBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if (!revealEls.length) { return; }
+
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || !('IntersectionObserver' in window)) {
+    revealEls.forEach(function (el) { el.classList.add('revealed'); });
+    return;
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+
+  revealEls.forEach(function (el) { observer.observe(el); });
+}
+
+/* ================================================================
+   ALERT DISMISS
+   ================================================================ */
+function initAlertDismiss() {
+  document.querySelectorAll('.alert-close').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var alert = btn.closest('.alert');
+      if (alert) {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-6px)';
+        setTimeout(function () { alert.remove(); }, 200);
+      }
+    });
+  });
 }
 
 /* ================================================================
@@ -177,12 +249,24 @@ function showToast(message, type) {
   }
   var toast = document.createElement('div');
   toast.className = 'toast toast-' + type;
-  toast.textContent = message;
+
+  var iconSvg = type === 'error'
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  var iconSpan = document.createElement('span');
+  iconSpan.className = 'toast-icon';
+  iconSpan.innerHTML = iconSvg;
+
+  var textSpan = document.createElement('span');
+  textSpan.textContent = message;
+
+  toast.appendChild(iconSpan);
+  toast.appendChild(textSpan);
   container.appendChild(toast);
 
   setTimeout(function () {
-    toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.25s ease';
+    toast.classList.add('toast-hide');
     setTimeout(function () {
       if (toast.parentNode) { toast.parentNode.removeChild(toast); }
     }, 300);
@@ -197,6 +281,9 @@ function updateCartBadge(count) {
   if (!badge) { return; }
   badge.textContent = count;
   badge.style.display = count > 0 ? 'grid' : 'none';
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  if (count > 0) { badge.classList.add('bump'); }
 }
 
 /* ================================================================
@@ -228,14 +315,22 @@ function initAddToCartButtons() {
         if (result.ok && result.data.success) {
           updateCartBadge(result.data.cart_count);
           showToast(result.data.message || 'Added to cart', 'success');
+          btn.innerHTML = 'Added ✓';
+          btn.classList.add('is-added');
+          setTimeout(function () {
+            btn.classList.remove('is-added');
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+          }, 950);
+          return;
         } else {
           showToast(result.data.message || 'Could not add item', 'error');
         }
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
       })
       .catch(function () {
         showToast('Network error — please try again', 'error');
-      })
-      .finally(function () {
         btn.disabled = false;
         btn.innerHTML = originalHtml;
       });
@@ -271,7 +366,7 @@ function initCartPageControls() {
     }
 
     if (removeBtn) {
-      var row2      = e.target.closest('.cart-item');
+      var row2       = e.target.closest('.cart-item');
       var productId2 = parseInt(row2.dataset.productId, 10);
       removeCartItem(productId2, row2);
     }
@@ -286,6 +381,7 @@ function formatINR(num) {
 }
 
 function updateCartItem(productId, quantity, row) {
+  row.classList.add('is-updating');
   fetch('/api/cart/update', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -296,10 +392,12 @@ function updateCartItem(productId, quantity, row) {
     if (result.ok && result.data.success) {
       row.querySelector('.js-cart-qty').value = quantity;
       row.querySelector('.js-item-subtotal').textContent = formatINR(result.data.item_subtotal);
-      var subtotal = document.getElementById('cartSubtotal');
-      var total    = document.getElementById('cartTotal');
-      if (subtotal) { subtotal.textContent = formatINR(result.data.cart_total); }
-      if (total)    { total.textContent    = formatINR(result.data.cart_total); }
+      var subtotal  = document.getElementById('cartSubtotal');
+      var total     = document.getElementById('cartTotal');
+      var itemCount = document.getElementById('cartItemCount');
+      if (subtotal)  { subtotal.textContent  = formatINR(result.data.cart_total); }
+      if (total)     { total.textContent     = formatINR(result.data.cart_total); }
+      if (itemCount) { itemCount.textContent = result.data.cart_count; }
       updateCartBadge(result.data.cart_count);
     } else {
       showToast(result.data.message || 'Unable to update quantity', 'error');
@@ -307,10 +405,14 @@ function updateCartItem(productId, quantity, row) {
   })
   .catch(function () {
     showToast('Error updating cart', 'error');
+  })
+  .finally(function () {
+    row.classList.remove('is-updating');
   });
 }
 
 function removeCartItem(productId, row) {
+  row.style.opacity = '0.45';
   fetch('/api/cart/remove', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -321,25 +423,29 @@ function removeCartItem(productId, row) {
     if (result.ok && result.data.success) {
       if (row.parentNode) { row.parentNode.removeChild(row); }
       updateCartBadge(result.data.cart_count);
-      var subtotal = document.getElementById('cartSubtotal');
-      var total    = document.getElementById('cartTotal');
-      if (subtotal) { subtotal.textContent = formatINR(result.data.cart_total); }
-      if (total)    { total.textContent    = formatINR(result.data.cart_total); }
+      var subtotal  = document.getElementById('cartSubtotal');
+      var total     = document.getElementById('cartTotal');
+      var itemCount = document.getElementById('cartItemCount');
+      if (subtotal)  { subtotal.textContent  = formatINR(result.data.cart_total); }
+      if (total)     { total.textContent     = formatINR(result.data.cart_total); }
+      if (itemCount) { itemCount.textContent = result.data.cart_count; }
       showToast('Item removed from cart', 'success');
       if (result.data.cart_count === 0) {
         window.location.reload();
       }
     } else {
+      row.style.opacity = '1';
       showToast(result.data.message || 'Could not remove item', 'error');
     }
   })
   .catch(function () {
+    row.style.opacity = '1';
     showToast('Error removing item', 'error');
   });
 }
 
 /* ================================================================
-   PRODUCT DETAIL — quantity selector
+   PRODUCT DETAIL — quantity selector · tabs · image lightbox
    ================================================================ */
 function initProductDetailQty() {
   var qtyInput = document.getElementById('detailQtyInput');
@@ -357,7 +463,6 @@ function initProductDetailQty() {
       showToast('Maximum available stock is ' + maxStock, 'error');
     }
     qtyInput.value = n;
-    /* sync buy-now hidden field */
     var buyQty = document.getElementById('buyNowQty');
     if (buyQty) { buyQty.value = n; }
   }
@@ -366,9 +471,150 @@ function initProductDetailQty() {
   incBtn.addEventListener('click', function () { clampQty(parseInt(qtyInput.value, 10) + 1); });
   qtyInput.addEventListener('change', function () { clampQty(qtyInput.value); });
 
-  /* initial sync */
   var buyQtyInit = document.getElementById('buyNowQty');
   if (buyQtyInit) { buyQtyInit.value = qtyInput.value; }
+}
+
+function initProductTabs() {
+  var tabButtons = document.querySelectorAll('.js-pd-tab');
+  if (!tabButtons.length) { return; }
+
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var targetId = btn.dataset.tab;
+      tabButtons.forEach(function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.pd-tab-panel').forEach(function (panel) {
+        panel.classList.remove('active');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      var target = document.getElementById(targetId);
+      if (target) { target.classList.add('active'); }
+    });
+  });
+}
+
+function initProductLightbox() {
+  var trigger = document.getElementById('pdLightboxTrigger');
+  var modal   = document.getElementById('pdLightbox');
+  var close   = document.getElementById('pdLightboxClose');
+  if (!trigger || !modal) { return; }
+
+  var openModal = function () {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+  var closeModal = function () {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  trigger.addEventListener('click', openModal);
+  if (close) { close.addEventListener('click', closeModal); }
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) { closeModal(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) { closeModal(); }
+  });
+}
+
+/* ================================================================
+   PASSWORD VISIBILITY TOGGLE & STRENGTH METER
+   ================================================================ */
+function initPasswordToggles() {
+  document.querySelectorAll('.js-toggle-pass').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.dataset.target);
+      if (!target) { return; }
+      var isHidden = target.type === 'password';
+      target.type = isHidden ? 'text' : 'password';
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      btn.classList.toggle('is-visible', isHidden);
+    });
+  });
+}
+
+function initPasswordStrength() {
+  var passInput = document.getElementById('regPass');
+  var bar       = document.getElementById('passStrengthBar');
+  var label     = document.getElementById('passStrengthLabel');
+  if (!passInput || !bar || !label) { return; }
+
+  passInput.addEventListener('input', function () {
+    var v = passInput.value;
+    var score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 9) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^a-zA-Z0-9]/.test(v) || (/[A-Z]/.test(v) && /[a-z]/.test(v))) score++;
+
+    bar.className = 'pass-strength-fill';
+    if (!v.length) {
+      bar.style.width = '0%';
+      label.textContent = '';
+    } else if (score <= 1) {
+      bar.style.width = '28%';
+      bar.classList.add('strength-weak');
+      label.textContent = 'Weak';
+    } else if (score === 2) {
+      bar.style.width = '58%';
+      bar.classList.add('strength-fair');
+      label.textContent = 'Fair';
+    } else if (score === 3) {
+      bar.style.width = '82%';
+      bar.classList.add('strength-good');
+      label.textContent = 'Good';
+    } else {
+      bar.style.width = '100%';
+      bar.classList.add('strength-strong');
+      label.textContent = 'Strong';
+    }
+  });
+}
+
+/* ================================================================
+   CONTACT INQUIRY FORM (Frontend-only email composer & feedback)
+   ================================================================ */
+function initContactInquiryForm() {
+  var form = document.getElementById('contactInquiryForm');
+  if (!form) { return; }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name    = (form.querySelector('[name="cname"]').value || '').trim();
+    var email   = (form.querySelector('[name="cemail"]').value || '').trim();
+    var topic   = (form.querySelector('[name="ctopic"]').value || '').trim();
+    var message = (form.querySelector('[name="cmessage"]').value || '').trim();
+    var errBox  = document.getElementById('contactFormError');
+    var okBox   = document.getElementById('contactFormSuccess');
+
+    if (errBox) { errBox.style.display = 'none'; }
+    if (okBox)  { okBox.style.display  = 'none'; }
+
+    if (!name || !email || !message) {
+      if (errBox) {
+        errBox.textContent = 'Please fill in your name, email address, and message.';
+        errBox.style.display = 'flex';
+      }
+      return;
+    }
+
+    var subject = encodeURIComponent('[Clay Cart] ' + (topic || 'Inquiry') + ' from ' + name);
+    var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
+    var mailHref = 'mailto:namaste@claycart.in?subject=' + subject + '&body=' + body;
+
+    if (okBox) {
+      okBox.innerHTML = '<span>Thank you, <strong>' + name.replace(/[<>&"]/g, '') + '</strong>! Your message is ready to send. ' +
+        '<a href="' + mailHref + '" style="text-decoration:underline;font-weight:700;color:inherit;">Open in your email app →</a></span>';
+      okBox.style.display = 'flex';
+    }
+    showToast('Inquiry prepared — ready to email our workshop!', 'success');
+    form.reset();
+  });
 }
 
 /* ================================================================
@@ -386,7 +632,7 @@ function initFormValidations() {
 
       function showErr(msg) {
         e.preventDefault();
-        if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
+        if (errBox) { errBox.textContent = msg; errBox.style.display = 'flex'; }
       }
 
       if (!/^[0-9]{10}$/.test(phone)) {
@@ -411,7 +657,7 @@ function initFormValidations() {
 
       function showErr(msg) {
         e.preventDefault();
-        if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
+        if (errBox) { errBox.textContent = msg; errBox.style.display = 'flex'; }
       }
 
       if (!/^[0-9]{10}$/.test(phone)) {
