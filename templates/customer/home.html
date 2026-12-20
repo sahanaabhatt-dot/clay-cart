@@ -99,7 +99,7 @@
         {% for cat in categories %}
         <a href="{{ url_for('customer.shop', category=cat.id) }}" class="hp-category-card reveal">
           <div class="hp-category-media">
-            <img src="{{ url_for('static', filename='images/' + cat.image_file) }}?v=5" alt="{{ cat.name }}" loading="lazy" />
+            <img src="{{ url_for('static', filename='images/' + cat.image_file) }}?v=6" alt="{{ cat.name }}" loading="lazy" />
             <span class="hp-category-arrow" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
             </span>
@@ -135,7 +135,7 @@
         {% for product in featured_products %}
         <article class="hp-product-card reveal">
           <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="hp-product-media">
-            <img src="{{ url_for('static', filename='images/' + product.image_url) }}?v=5" alt="{{ product.name }}" loading="lazy" />
+            <img src="{{ url_for('static', filename='images/' + product.image_url) }}?v=6" alt="{{ product.name }}" loading="lazy" />
             <span class="hp-product-pill">{{ product.category_name }}</span>
             {% if product.stock_quantity <= 0 %}
               <span class="hp-product-flag hp-flag-out">Out of stock</span>
@@ -216,11 +216,11 @@
             <strong>Earthen Matkas</strong>
           </div>
         </a>
-        <a href="{{ url_for('customer.shop', q='Planter') }}" class="hp-gallery-tile hp-gallery-tall">
-          <img src="{{ url_for('static', filename='images/bp.jpg') }}?v=5" alt="Hand-painted round terracotta planter" loading="lazy" />
+        <a href="{{ url_for('customer.shop', q='Bowl') }}" class="hp-gallery-tile hp-gallery-tall">
+          <img src="{{ url_for('static', filename='images/sb.jpg') }}?v=6" alt="Carved terracotta serving bowl" loading="lazy" />
           <div class="hp-gallery-caption">
-            <span>Garden &amp; Balcony</span>
-            <strong>Painted Planters</strong>
+            <span>Tableware</span>
+            <strong>Carved Clay Bowls</strong>
           </div>
         </a>
         <a href="{{ url_for('customer.shop', q='Kulhad') }}" class="hp-gallery-tile">
@@ -231,7 +231,7 @@
           </div>
         </a>
         <a href="{{ url_for('customer.shop', q='Diya') }}" class="hp-gallery-tile">
-          <img src="{{ url_for('static', filename='images/diya.jpg') }}" alt="Festive stack of handmade terracotta diyas" loading="lazy" />
+          <img src="{{ url_for('static', filename='images/diyas1.jpg') }}?v=6" alt="Lotus terracotta diyas and glowing lantern" loading="lazy" />
           <div class="hp-gallery-caption">
             <span>Festive Glow</span>
             <strong>Traditional Diyas</strong>
