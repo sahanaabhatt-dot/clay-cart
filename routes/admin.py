@@ -1,9 +1,16 @@
 import os
 from functools import wraps
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, Response, render_template, request, redirect, url_for, session, flash
 from werkzeug.utils import secure_filename
 from config import Config
 from models.store_model import StoreModel
+from services.invoice_service import generate_invoice_pdf
+from services.payment_service import (
+    ORDER_STATUSES,
+    ORDER_STATUS_LABELS,
+    PAYMENT_STATUS_LABELS,
+    is_upi_ready,
+)
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -219,21 +226,24 @@ def delete_product(product_id):
 @admin_bp.route("/categories", methods=["GET", "POST"])
 @admin_required
 def categories():
+    available_images = _get_available_images()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "").strip()
+        selected_image = request.form.get("image_file", "categories/cat-clay-pots.jpg")
         if not name or not description:
             flash("Category name and description are required.", "error")
         else:
+            final_image = _handle_image_upload(request.files.get("image_file_upload"), selected_image)
             try:
-                StoreModel.create_category(name, description)
+                StoreModel.create_category(name, description, final_image)
                 flash(f"Category '{name}' created.", "success")
             except Exception:
                 flash("A category with that name already exists.", "error")
         return redirect(url_for("admin.categories"))
 
     cats = StoreModel.get_categories()
-    return render_template("admin/categories.html", categories=cats, edit_cat=None)
+    return render_template("admin/categories.html", categories=cats, edit_cat=None, available_images=available_images)
 
 
 @admin_bp.route("/categories/edit/<int:category_id>", methods=["GET", "POST"])
@@ -244,18 +254,21 @@ def edit_category(category_id):
         flash("Category not found.", "error")
         return redirect(url_for("admin.categories"))
 
+    available_images = _get_available_images()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "").strip()
+        selected_image = request.form.get("image_file", edit_cat.get("image_file") or "categories/cat-clay-pots.jpg")
         if not name or not description:
             flash("Category name and description are required.", "error")
         else:
-            StoreModel.update_category(category_id, name, description)
+            final_image = _handle_image_upload(request.files.get("image_file_upload"), selected_image)
+            StoreModel.update_category(category_id, name, description, final_image)
             flash(f"Category '{name}' updated.", "success")
             return redirect(url_for("admin.categories"))
 
     cats = StoreModel.get_categories()
-    return render_template("admin/categories.html", categories=cats, edit_cat=edit_cat)
+    return render_template("admin/categories.html", categories=cats, edit_cat=edit_cat, available_images=available_images)
 
 
 @admin_bp.route("/categories/delete/<int:category_id>", methods=["POST"])
@@ -287,18 +300,124 @@ def update_inventory(product_id):
     return redirect(url_for("admin.inventory"))
 
 
+@admin_bp.route("/settings", methods=["GET", "POST"])
+@admin_required
+def settings():
+    if request.method == "POST":
+        upi_enabled = request.form.get("upi_enabled") == "on"
+        upi_id = request.form.get("upi_id", "").strip()
+        upi_payee_name = request.form.get("upi_payee_name", "").strip()
+        cod_enabled = request.form.get("cod_enabled") == "on"
+        currency = request.form.get("currency", "INR").strip().upper()
+        shipping_rupees = request.form.get("shipping_rupees", "0").strip()
+        tax_percent = request.form.get("tax_percent", "0").strip()
+        try:
+            shipping_minor = int(round(float(shipping_rupees or 0) * 100))
+            tax_rate_bps = int(round(float(tax_percent or 0) * 100))
+        except ValueError:
+            flash("Shipping and tax must be valid numbers.", "error")
+            return redirect(url_for("admin.settings"))
+
+        ok, msg = StoreModel.update_store_settings(
+            upi_enabled=upi_enabled,
+            upi_id=upi_id,
+            upi_payee_name=upi_payee_name,
+            cod_enabled=cod_enabled,
+            currency=currency,
+            shipping_minor=shipping_minor,
+            tax_rate_bps=tax_rate_bps,
+        )
+        flash(msg, "success" if ok else "error")
+        return redirect(url_for("admin.settings"))
+
+    store_settings = StoreModel.get_store_settings()
+    upi_ok, upi_notice = is_upi_ready(store_settings)
+    return render_template(
+        "admin/settings.html",
+        settings=store_settings,
+        upi_ready=upi_ok,
+        upi_notice=upi_notice,
+    )
+
+
 @admin_bp.route("/orders")
 @admin_required
 def orders():
     all_orders = StoreModel.get_all_orders_admin()
-    return render_template("admin/orders.html", orders=all_orders)
+    return render_template(
+        "admin/orders.html",
+        orders=all_orders,
+        order_statuses=ORDER_STATUSES,
+        order_status_labels=ORDER_STATUS_LABELS,
+        payment_status_labels=PAYMENT_STATUS_LABELS,
+        settings=StoreModel.get_store_settings(),
+    )
 
 
 @admin_bp.route("/orders/update/<int:order_id>", methods=["POST"])
 @admin_required
 def update_order_status(order_id):
-    order_status = request.form.get("order_status", "Pending")
-    payment_status = request.form.get("payment_status", "Pending")
-    ok, message = StoreModel.update_order_status(order_id, order_status, payment_status)
+    order_status = request.form.get("order_status", "order_placed")
+    ok, message = StoreModel.update_order_status(order_id, order_status)
     flash(message, "success" if ok else "error")
     return redirect(url_for("admin.orders"))
+
+
+@admin_bp.route("/orders/verify-upi/<int:order_id>", methods=["POST"])
+@admin_required
+def verify_upi_payment(order_id):
+    ok, message = StoreModel.verify_upi_payment(order_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.orders"))
+
+
+@admin_bp.route("/orders/reject-upi/<int:order_id>", methods=["POST"])
+@admin_required
+def reject_upi_payment(order_id):
+    ok, message = StoreModel.reject_upi_payment(order_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.orders"))
+
+
+@admin_bp.route("/orders/verify-cod-advance/<int:order_id>", methods=["POST"])
+@admin_required
+def verify_cod_advance(order_id):
+    ok, message = StoreModel.verify_cod_advance(order_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.orders"))
+
+
+@admin_bp.route("/orders/confirm-cod-collected/<int:order_id>", methods=["POST"])
+@admin_required
+def confirm_cod_collected(order_id):
+    ok, message = StoreModel.confirm_cod_collected(order_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.orders"))
+
+
+@admin_bp.route("/orders/confirm-refund/<int:order_id>", methods=["POST"])
+@admin_required
+def confirm_refund(order_id):
+    ok, message = StoreModel.confirm_refund(order_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.orders"))
+
+
+@admin_bp.route("/orders/<int:order_id>/invoice.pdf")
+@admin_required
+def download_invoice(order_id):
+    order, order_items = StoreModel.get_order_details(order_id)
+    if not order:
+        flash("Order not found.", "error")
+        return redirect(url_for("admin.orders"))
+    if order.get("payment_status") != "paid":
+        flash("Bill unlocks only after payment completion (payment_status = paid).", "error")
+        return redirect(url_for("admin.orders"))
+    settings = StoreModel.get_store_settings()
+    pdf_bytes = generate_invoice_pdf(order, order_items, settings)
+    order_number = order.get("order_number") or f"CC-{order['id']:05d}"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="MMS-Invoice-{order_number}.pdf"'},
+    )

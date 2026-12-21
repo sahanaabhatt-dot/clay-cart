@@ -5,7 +5,7 @@
 <div class="admin-topbar">
   <div>
     <h1>Category Management</h1>
-    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Organize clay creations into traditional categories.</p>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Organize clay creations into traditional categories with real pottery imagery.</p>
   </div>
 </div>
 
@@ -16,7 +16,7 @@
       {{ 'Edit Category' if edit_cat else 'Add Category' }}
     </h2>
 
-    <form action="{{ url_for('admin.edit_category', category_id=edit_cat.id) if edit_cat else url_for('admin.categories') }}" method="post">
+    <form action="{{ url_for('admin.edit_category', category_id=edit_cat.id) if edit_cat else url_for('admin.categories') }}" method="post" enctype="multipart/form-data">
       <div class="form-group">
         <label class="form-label" for="catName">Category Name *</label>
         <input type="text" id="catName" name="name" class="form-control" value="{{ edit_cat.name if edit_cat else '' }}" required />
@@ -24,6 +24,19 @@
       <div class="form-group">
         <label class="form-label" for="catDesc">Category Description *</label>
         <textarea id="catDesc" name="description" rows="3" class="form-control" required>{{ edit_cat.description if edit_cat else '' }}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="catImageSelect">Category Image</label>
+        <select id="catImageSelect" name="image_file" class="form-control">
+          {% set current_img = edit_cat.image_file if edit_cat else 'categories/cat-clay-pots.jpg' %}
+          {% for img in available_images %}
+            <option value="{{ img }}" {% if current_img == img %}selected{% endif %}>{{ img }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="catImageUpload">Or Upload New Image (JPG/PNG/WEBP)</label>
+        <input type="file" id="catImageUpload" name="image_file_upload" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
       </div>
       <div style="display: flex; gap: 10px;">
         <button type="submit" class="btn btn-primary">{{ 'Update Category' if edit_cat else 'Add Category' }}</button>
@@ -42,6 +55,7 @@
         <thead>
           <tr>
             <th>ID</th>
+            <th>Image</th>
             <th>Category Name</th>
             <th>Description</th>
             <th>Products</th>
@@ -52,6 +66,9 @@
           {% for cat in categories %}
           <tr>
             <td>#{{ cat.id }}</td>
+            <td>
+              <img src="{{ url_for('static', filename='images/' + (cat.image_file or 'prod-clay-handi.jpg')) }}" alt="{{ cat.name }}" class="thumb-sm" loading="lazy" />
+            </td>
             <td><strong>{{ cat.name }}</strong></td>
             <td style="font-size: 0.85rem; color: var(--color-dark-muted);">{{ cat.description }}</td>
             <td>{{ cat.product_count }}</td>

@@ -1,8 +1,17 @@
 import re
 import uuid
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify
+from flask import Blueprint, Response, render_template, request, redirect, url_for, session, flash, jsonify
 from config import Config
 from models.store_model import StoreModel
+from services.invoice_service import generate_invoice_pdf
+from services.payment_service import (
+    ORDER_STATUS_LABELS,
+    PAYMENT_STATUS_LABELS,
+    build_upi_uri,
+    calculate_cart_totals,
+    generate_qr_svg,
+    is_upi_ready,
+)
 
 customer_bp = Blueprint("customer", __name__)
 
@@ -231,6 +240,14 @@ def api_cart_remove():
     return jsonify({"success": True, "cart_total": cart_total, "cart_count": count})
 
 
+def _can_view_order(order):
+    if not order:
+        return False
+    if order["customer_id"] is not None:
+        return order["customer_id"] == session.get("customer_id")
+    return session.get("last_order_id") == order["id"]
+
+
 @customer_bp.route("/checkout", methods=["GET", "POST"])
 def checkout():
     token = _get_session_token()
@@ -239,7 +256,10 @@ def checkout():
         flash("Your cart is empty. Please add items before checkout.", "warning")
         return redirect(url_for("customer.shop"))
 
-    cart_total = round(sum(i["subtotal"] for i in items), 2)
+    settings = StoreModel.get_store_settings()
+    upi_ready, upi_notice = is_upi_ready(settings)
+    totals = calculate_cart_totals(items, settings, discount_minor=0)
+    cart_total = round(totals["grand_total_minor"] / 100.0, 2)
 
     if request.method == "POST":
         customer_name = request.form.get("customer_name", "").strip()
@@ -248,11 +268,9 @@ def checkout():
         city = request.form.get("city", "").strip()
         state = request.form.get("state", "").strip()
         pincode = request.form.get("pincode", "").strip()
-        payment_method = request.form.get("payment_method", "Cash on Delivery").strip()
-        allowed_methods = {"Cash on Delivery", "UPI"}
-        if payment_method not in allowed_methods:
-            payment_method = "Cash on Delivery"
-        # UPI is always allowed — real gateway plugs in later
+        payment_method = request.form.get("payment_method", "cod").strip()
+        if payment_method not in {"upi_qr", "cod"}:
+            payment_method = "upi_qr" if upi_ready else "cod"
 
         error = None
         if not all([customer_name, phone, address, city, state, pincode]):
@@ -261,15 +279,22 @@ def checkout():
             error = "Please enter a valid 10-digit phone number."
         elif not re.match(r"^[0-9]{6}$", pincode):
             error = "Please enter a valid 6-digit PIN code."
+        elif payment_method == "upi_qr" and not upi_ready:
+            error = upi_notice or "UPI QR payment is currently unavailable."
+        elif payment_method == "cod" and not bool(settings.get("cod_enabled")):
+            error = "Cash on Delivery is currently disabled."
 
         if error:
             return render_template(
                 "customer/checkout.html",
                 cart_items=items,
                 cart_total=cart_total,
+                totals=totals,
+                settings=settings,
+                upi_ready=upi_ready,
+                upi_notice=upi_notice,
                 error=error,
                 form=request.form,
-                payment_gateway_mode=Config.PAYMENT_GATEWAY_MODE,
                 saved_addresses=StoreModel.get_customer_addresses(session.get("customer_id")) if session.get("customer_id") else [],
             )
 
@@ -296,37 +321,107 @@ def checkout():
             )
 
         session["last_order_id"] = order_id
-        return redirect(url_for("customer.order_confirmation", order_id=order_id))
+        return redirect(url_for("customer.order_success", order_id=order_id))
 
     return render_template(
         "customer/checkout.html",
         cart_items=items,
         cart_total=cart_total,
+        totals=totals,
+        settings=settings,
+        upi_ready=upi_ready,
+        upi_notice=upi_notice,
         error=None,
         form={},
-        payment_gateway_mode=Config.PAYMENT_GATEWAY_MODE,
         saved_addresses=StoreModel.get_customer_addresses(session.get("customer_id")) if session.get("customer_id") else [],
     )
 
 
 @customer_bp.route("/order-confirmation/<int:order_id>")
 def order_confirmation(order_id):
+    return redirect(url_for("customer.order_success", order_id=order_id))
+
+
+@customer_bp.route("/order/success/<int:order_id>")
+def order_success(order_id):
     order, order_items = StoreModel.get_order_details(order_id)
-    if (not order or
-        (order["customer_id"] is not None and order["customer_id"] != session.get("customer_id")) or
-        (order["customer_id"] is None and session.get("last_order_id") != order_id)):
+    if not _can_view_order(order):
         return render_template(
             "customer/order_confirmation.html",
             order=None,
             order_items=[],
             order_error="We could not locate this order. Please contact support.",
         )
+
+    settings = StoreModel.get_store_settings()
+    upi_ready, upi_notice = is_upi_ready(settings)
+    upi_uri = None
+    qr_svg = None
+    if upi_ready and order.get("payment_status") not in ("paid", "refunded"):
+        upi_uri = build_upi_uri(order, settings)
+        qr_svg = generate_qr_svg(upi_uri)
+
     return render_template(
         "customer/order_confirmation.html",
         order=order,
         order_items=order_items,
         order_error=None,
+        settings=settings,
+        upi_ready=upi_ready,
+        upi_notice=upi_notice,
+        upi_uri=upi_uri,
+        qr_svg=qr_svg,
+        order_status_labels=ORDER_STATUS_LABELS,
+        payment_status_labels=PAYMENT_STATUS_LABELS,
     )
+
+
+@customer_bp.route("/order/success/<int:order_id>/utr", methods=["POST"])
+def submit_customer_utr(order_id):
+    order, _ = StoreModel.get_order_details(order_id)
+    if not _can_view_order(order):
+        flash("Order not found.", "error")
+        return redirect(url_for("customer.shop"))
+
+    utr = request.form.get("utr", "").strip()
+    ok, msg = StoreModel.submit_customer_utr(order_id, utr)
+    flash(msg, "success" if ok else "error")
+    return redirect(url_for("customer.order_success", order_id=order_id))
+
+
+@customer_bp.route("/order/<int:order_id>/invoice.pdf")
+def download_customer_invoice(order_id):
+    order, order_items = StoreModel.get_order_details(order_id)
+    if not _can_view_order(order):
+        flash("Order not found.", "error")
+        return redirect(url_for("customer.shop"))
+    if order.get("payment_status") != "paid":
+        flash("Bill unlocks after payment completion.", "error")
+        return redirect(url_for("customer.order_success", order_id=order_id))
+
+    settings = StoreModel.get_store_settings()
+    pdf_bytes = generate_invoice_pdf(order, order_items, settings)
+    order_number = order.get("order_number") or f"CC-{order['id']:05d}"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="MMS-Invoice-{order_number}.pdf"'},
+    )
+
+
+@customer_bp.route("/api/orders/<int:order_id>/status")
+def order_status_api(order_id):
+    order, _ = StoreModel.get_order_details(order_id)
+    if not _can_view_order(order):
+        return jsonify({"error": "Not found"}), 404
+    return jsonify({
+        "id": order["id"],
+        "order_number": order.get("order_number") or f"CC-{order['id']:05d}",
+        "order_status": order["order_status"],
+        "payment_status": order["payment_status"],
+        "advance_paid": bool(order.get("advance_paid")),
+        "customer_utr": order.get("customer_utr") or "",
+    })
 
 
 @customer_bp.route("/account", methods=["GET", "POST"])

@@ -1,7 +1,11 @@
 import os
 import sqlite3
-import pymysql
-from pymysql.cursors import DictCursor
+try:
+    import pymysql
+    from pymysql.cursors import DictCursor
+except ImportError:
+    pymysql = None
+    DictCursor = None
 from werkzeug.security import generate_password_hash
 from config import Config
 from database.seed_products import CATEGORIES, CATEGORY_CATALOGUE
@@ -198,15 +202,46 @@ def init_database():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
         )""",
+        """CREATE TABLE IF NOT EXISTS store_settings (
+            id INTEGER PRIMARY KEY,
+            upi_enabled INTEGER NOT NULL DEFAULT 0,
+            upi_id TEXT NOT NULL DEFAULT '',
+            upi_payee_name TEXT NOT NULL DEFAULT 'CLAY CART',
+            cod_enabled INTEGER NOT NULL DEFAULT 1,
+            currency TEXT NOT NULL DEFAULT 'INR',
+            shipping_minor INTEGER NOT NULL DEFAULT 0,
+            tax_rate_bps INTEGER NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )""",
         """CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_number TEXT NULL UNIQUE,
             customer_id INTEGER NULL,
             total_amount REAL NOT NULL,
-            order_status TEXT NOT NULL DEFAULT 'Pending',
+            subtotal_minor INTEGER NOT NULL DEFAULT 0,
+            discount_minor INTEGER NOT NULL DEFAULT 0,
+            shipping_minor INTEGER NOT NULL DEFAULT 0,
+            tax_minor INTEGER NOT NULL DEFAULT 0,
+            grand_total_minor INTEGER NOT NULL DEFAULT 0,
+            currency TEXT NOT NULL DEFAULT 'INR',
+            order_status TEXT NOT NULL DEFAULT 'order_placed',
             payment_method TEXT NOT NULL,
-            payment_status TEXT NOT NULL DEFAULT 'Pending',
+            payment_status TEXT NOT NULL DEFAULT 'pending',
+            advance_amount_minor INTEGER NOT NULL DEFAULT 0,
+            remaining_amount_minor INTEGER NOT NULL DEFAULT 0,
+            advance_paid INTEGER NOT NULL DEFAULT 0,
+            customer_utr TEXT NULL,
+            transaction_ref TEXT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+        )""",
+        """CREATE TABLE IF NOT EXISTS order_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            event_type TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
         )""",
         """CREATE TABLE IF NOT EXISTS shipping_details (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -226,6 +261,7 @@ def init_database():
             product_name TEXT NOT NULL,
             quantity INTEGER NOT NULL,
             unit_price REAL NOT NULL,
+            unit_price_minor INTEGER NOT NULL DEFAULT 0,
             FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
             FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
         )"""
@@ -259,13 +295,67 @@ def init_database():
             for stmt in sqlite_ddl:
                 conn.execute(stmt)
             conn.commit()
+        _ensure_payment_schema(conn, engine)
     finally:
         conn.close()
 
     _seed_initial_data()
 
 
+def _ensure_payment_schema(conn, engine):
+    """Safely migrate existing orders/order_items tables with new integer-paise & payment columns."""
+    order_columns = [
+        ("order_number", "VARCHAR(32) NULL", "TEXT NULL"),
+        ("subtotal_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("discount_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("shipping_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("tax_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("grand_total_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("currency", "VARCHAR(10) NOT NULL DEFAULT 'INR'", "TEXT NOT NULL DEFAULT 'INR'"),
+        ("advance_amount_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("remaining_amount_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("advance_paid", "TINYINT(1) NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+        ("customer_utr", "VARCHAR(64) NULL", "TEXT NULL"),
+        ("transaction_ref", "VARCHAR(64) NULL", "TEXT NULL"),
+    ]
+    item_columns = [
+        ("unit_price_minor", "INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+    ]
+    if engine == "sqlite":
+        existing_order_cols = {row[1] for row in conn.execute("PRAGMA table_info(orders)").fetchall()}
+        for col, _, sqlite_type in order_columns:
+            if col not in existing_order_cols:
+                conn.execute(f"ALTER TABLE orders ADD COLUMN {col} {sqlite_type}")
+        existing_item_cols = {row[1] for row in conn.execute("PRAGMA table_info(order_items)").fetchall()}
+        for col, _, sqlite_type in item_columns:
+            if col not in existing_item_cols:
+                conn.execute(f"ALTER TABLE order_items ADD COLUMN {col} {sqlite_type}")
+        conn.commit()
+    else:
+        with conn.cursor() as cur:
+            cur.execute("SHOW COLUMNS FROM orders")
+            existing_order_cols = {row["Field"] for row in cur.fetchall()}
+            for col, mysql_type, _ in order_columns:
+                if col not in existing_order_cols:
+                    cur.execute(f"ALTER TABLE orders ADD COLUMN {col} {mysql_type}")
+            cur.execute("SHOW COLUMNS FROM order_items")
+            existing_item_cols = {row["Field"] for row in cur.fetchall()}
+            for col, mysql_type, _ in item_columns:
+                if col not in existing_item_cols:
+                    cur.execute(f"ALTER TABLE order_items ADD COLUMN {col} {mysql_type}")
+        conn.commit()
+
+
 def _seed_initial_data():
+    # Seed default store payment settings (never hardcode a fake merchant UPI ID)
+    settings = query_one("SELECT id FROM store_settings WHERE id = %s", (1,))
+    if not settings:
+        execute_query(
+            """INSERT INTO store_settings
+               (id, upi_enabled, upi_id, upi_payee_name, cod_enabled, currency, shipping_minor, tax_rate_bps)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+            (1, 0, "", "CLAY CART", 1, "INR", 0, 0),
+        )
     # Seed default admin if missing
     admin = query_one("SELECT id FROM administrators WHERE username = %s", ("admin",))
     if not admin:

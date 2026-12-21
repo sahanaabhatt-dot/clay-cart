@@ -33,19 +33,19 @@
             </span>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            {% if order.order_status == 'Delivered' or order.order_status == 'Shipped' %}
-              <span class="stock-badge stock-in">{{ order.order_status }}</span>
-            {% elif order.order_status == 'Cancelled' %}
-              <span class="stock-badge stock-out">{{ order.order_status }}</span>
+            {% if order.order_status in ['delivered', 'out_for_delivery', 'Delivered', 'Shipped'] %}
+              <span class="stock-badge stock-in">{{ order.order_status|replace('_', ' ')|title }}</span>
+            {% elif order.order_status in ['cancelled', 'Cancelled'] %}
+              <span class="stock-badge stock-out">{{ order.order_status|replace('_', ' ')|title }}</span>
             {% else %}
-              <span class="stock-badge stock-low">{{ order.order_status }}</span>
+              <span class="stock-badge stock-low">{{ order.order_status|replace('_', ' ')|title }}</span>
             {% endif %}
-            {% if order.payment_status == 'Paid' %}
+            {% if order.payment_status in ['paid', 'Paid'] %}
               <span class="stock-badge stock-in">Paid</span>
-            {% elif order.payment_status == 'Demo Only' %}
-              <span class="stock-badge stock-low">Demo Payment</span>
+            {% elif order.payment_status in ['failed', 'refunded', 'Failed', 'Refunded'] %}
+              <span class="stock-badge stock-out">{{ order.payment_status|title }}</span>
             {% else %}
-              <span class="stock-badge stock-low">Payment: {{ order.payment_status }}</span>
+              <span class="stock-badge stock-low">Payment: {{ order.payment_status|replace('_', ' ')|title }}</span>
             {% endif %}
           </div>
         </div>
@@ -96,7 +96,10 @@
             <span style="font-size:1.15rem; font-weight:700; color:var(--color-primary);">
               Total: ₹{{ "{:,.2f}".format(order.total_amount) }}
             </span>
-            {% if order.order_status == 'Pending' %}
+            <a href="{{ url_for('customer.order_success', order_id=order.id) }}" class="btn btn-secondary btn-sm">
+              Payment &amp; Tracking
+            </a>
+            {% if order.order_status in ['order_placed', 'Pending'] %}
             <form method="post" action="{{ url_for('customer.cancel_order', order_id=order.id) }}"
                   onsubmit="return confirm('Cancel this order? This cannot be undone.');">
               <button type="submit" class="btn btn-danger-outline btn-sm">Cancel Order</button>

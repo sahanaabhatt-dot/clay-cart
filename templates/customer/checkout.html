@@ -88,7 +88,7 @@
     <div class="alert alert-error" id="checkoutClientError" style="display:none;"></div>
 
     <form action="{{ url_for('customer.checkout') }}" method="post" id="checkoutForm">
-      <input type="hidden" name="payment_method" id="paymentMethodField" value="UPI" />
+      <input type="hidden" name="payment_method" id="paymentMethodField" value="{{ 'upi_qr' if upi_ready else 'cod' }}" />
 
       <div class="co-wrap">
 
@@ -182,83 +182,95 @@
 
             <!-- Method selector -->
             <div class="pay-methods">
-              <label class="pay-method-card selected" id="methodUPI" onclick="selectMethod('upi')">
-                <input type="radio" name="_pm_ui" value="upi" checked />
+              <label class="pay-method-card {% if upi_ready %}selected{% endif %}" id="methodUPI"
+                {% if upi_ready %}onclick="selectMethod('upi_qr')"{% else %}style="opacity:0.58;cursor:not-allowed;"{% endif %}>
+                <input type="radio" name="_pm_ui" value="upi_qr" {% if upi_ready %}checked{% else %}disabled{% endif %} />
                 <span class="pay-method-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>
                 </span>
                 <div class="pay-method-label">
-                  <strong>UPI</strong>
-                  <span>GPay, PhonePe, Paytm &amp; more</span>
+                  <strong>UPI QR Payment (100% Upfront)</strong>
+                  <span>{% if upi_ready %}Scan &amp; pay exact total, then submit UTR{% else %}Currently unavailable{% endif %}</span>
                 </div>
               </label>
-              <label class="pay-method-card" id="methodCOD" onclick="selectMethod('cod')">
-                <input type="radio" name="_pm_ui" value="cod" />
+
+              {% if settings.cod_enabled %}
+              <label class="pay-method-card {% if not upi_ready %}selected{% endif %}" id="methodCOD" onclick="selectMethod('cod')">
+                <input type="radio" name="_pm_ui" value="cod" {% if not upi_ready %}checked{% endif %} />
                 <span class="pay-method-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
                 </span>
                 <div class="pay-method-label">
-                  <strong>Cash on Delivery</strong>
-                  <span>Pay when order arrives</span>
+                  <strong>Cash on Delivery (50% Advance + 50% on Delivery)</strong>
+                  <span>Pay ₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }} advance now</span>
                 </div>
               </label>
+              {% endif %}
             </div>
 
-            <!-- UPI Panel -->
-            <div id="panelUPI" class="upi-section">
-              <p style="font-size:0.86rem;font-weight:700;color:var(--color-dark);margin-bottom:12px;">
-                Choose your preferred UPI app:
+            {% if not upi_ready and upi_notice %}
+            <div class="alert alert-warning" style="margin-bottom: 14px;">
+              <span>{{ upi_notice }}</span>
+            </div>
+            {% endif %}
+
+            <!-- UPI QR Panel -->
+            <div id="panelUPI" class="upi-section" {% if not upi_ready %}style="display:none;"{% endif %}>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:0.8rem;color:var(--color-dark-muted);text-transform:uppercase;letter-spacing:0.06em;">Exact Payable Amount</div>
+                  <strong style="font-size:1.25rem;color:var(--color-primary);">₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}</strong>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.8rem;color:var(--color-dark-muted);">Merchant UPI ID ({{ settings.upi_payee_name }})</div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                    <code id="merchantUpiId" style="font-weight:700;background:#fff;padding:4px 8px;border-radius:6px;border:1px solid var(--color-border);">{{ settings.upi_id }}</code>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="copyCheckoutUpi()">Copy</button>
+                  </div>
+                </div>
+              </div>
+              <p style="font-size:0.85rem;color:var(--color-dark-muted);margin:0;">
+                Click <strong>Place Order</strong> below to generate your live UPI QR code and payment link.
+                After paying via GPay, PhonePe, Paytm, or BHIM, submit your 6+ character UTR on the next screen for admin verification.
               </p>
-              <div class="upi-apps">
-                <button type="button" class="upi-app-btn" id="app-gpay" onclick="selectApp('gpay')">
-                  <span class="upi-dot" style="background:#34A853;"></span> Google Pay
-                </button>
-                <button type="button" class="upi-app-btn" id="app-phonepe" onclick="selectApp('phonepe')">
-                  <span class="upi-dot" style="background:#5F259F;"></span> PhonePe
-                </button>
-                <button type="button" class="upi-app-btn" id="app-paytm" onclick="selectApp('paytm')">
-                  <span class="upi-dot" style="background:#00BAF2;"></span> Paytm
-                </button>
-                <button type="button" class="upi-app-btn" id="app-bhim" onclick="selectApp('bhim')">
-                  <span class="upi-dot" style="background:#F26522;"></span> BHIM UPI
-                </button>
-              </div>
-
-              <div class="upi-or-divider">or enter UPI ID</div>
-
-              <div class="upi-id-row">
-                <input type="text" id="upiIdInput" class="form-control"
-                  placeholder="yourname@okaxis / yourname@ybl" />
-                <button type="button" class="btn btn-secondary btn-sm" onclick="verifyUPIId()">
-                  Verify
-                </button>
-              </div>
-              <div id="upiVerifyMsg" class="upi-verify-msg" style="display:none;"></div>
             </div>
 
             <!-- COD Panel -->
-            <div id="panelCOD" class="cod-section" style="display:none;">
+            {% if settings.cod_enabled %}
+            <div id="panelCOD" class="cod-section" {% if upi_ready %}style="display:none;"{% endif %}>
               <span class="cod-icon-wrap" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
               </span>
-              <div>
-                <strong style="font-size:1rem;display:block;margin-bottom:4px;color:var(--color-dark);">
-                  Cash on Delivery
+              <div style="flex:1;">
+                <strong style="font-size:1rem;display:block;margin-bottom:6px;color:var(--color-dark);">
+                  Cash on Delivery — 50% Advance + 50% on Delivery
                 </strong>
-                <p style="font-size:0.88rem;color:var(--color-dark-muted);line-height:1.6;margin:0;">
-                  Pay in cash when your handcrafted pottery is delivered to your doorstep.
-                  No advance payment required. Available across India.
-                </p>
+                <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:0.88rem;margin-bottom:8px;">
+                  <span>50% Advance Now: <strong>₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }}</strong></span>
+                  <span>Remaining 50% on Delivery: <strong>₹{{ "{:,.2f}".format(totals.remaining_amount_minor / 100) }}</strong></span>
+                </div>
+                <ol style="font-size:0.84rem;color:var(--color-dark-muted);line-height:1.55;margin:0;padding-left:18px;">
+                  <li>Pay 50% advance now to confirm the order.</li>
+                  <li>Order is manufactured and sent by transport once the 50% advance is verified.</li>
+                  <li>Remaining 50% is paid after delivery.</li>
+                </ol>
               </div>
             </div>
+            {% endif %}
 
-            <!-- Pay button -->
-            <button type="button" class="pay-now-btn" onclick="handlePayment()">
+            <!-- Place Order button -->
+            <button type="button" class="pay-now-btn" onclick="handlePayment()" {% if not upi_ready and not settings.cod_enabled %}disabled{% endif %}>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              <span id="payBtnLabel">Pay via UPI — ₹{{ "{:,.2f}".format(cart_total) }}</span>
+              <span id="payBtnLabel">
+                {% if upi_ready %}
+                  Place Order (UPI QR) — ₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}
+                {% else %}
+                  Place Order (COD 50% Adv) — ₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }} Now
+                {% endif %}
+              </span>
             </button>
 
             <!-- Security -->
@@ -314,20 +326,32 @@
 
           <div class="summary-row">
             <span>Subtotal</span>
-            <strong>₹{{ "{:,.2f}".format(cart_total) }}</strong>
+            <strong>₹{{ "{:,.2f}".format(totals.subtotal_minor / 100) }}</strong>
           </div>
+          {% if totals.discount_minor > 0 %}
           <div class="summary-row">
-            <span>Delivery</span>
-            <span style="color:var(--color-success);font-weight:700;">FREE</span>
+            <span>Discount</span>
+            <strong style="color:var(--color-success);">-₹{{ "{:,.2f}".format(totals.discount_minor / 100) }}</strong>
           </div>
+          {% endif %}
           <div class="summary-row">
-            <span>Artisan Packaging</span>
-            <span style="color:var(--color-success);font-weight:700;">FREE</span>
+            <span>Shipping</span>
+            {% if totals.shipping_minor == 0 %}
+              <span style="color:var(--color-success);font-weight:700;">FREE</span>
+            {% else %}
+              <strong>₹{{ "{:,.2f}".format(totals.shipping_minor / 100) }}</strong>
+            {% endif %}
           </div>
+          {% if totals.tax_minor > 0 %}
+          <div class="summary-row">
+            <span>Tax</span>
+            <strong>₹{{ "{:,.2f}".format(totals.tax_minor / 100) }}</strong>
+          </div>
+          {% endif %}
           <div class="summary-row summary-total">
-            <span>Total</span>
+            <span>Grand Total</span>
             <span style="color:var(--color-primary);font-weight:800;">
-              ₹{{ "{:,.2f}".format(cart_total) }}
+              ₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}
             </span>
           </div>
 
@@ -368,49 +392,33 @@
 
 {% block extra_js %}
 <script>
-var currentMethod = 'upi';
-var selectedApp = null;
-var totalFormatted = '₹{{ "{:,.2f}".format(cart_total) }}';
+var currentMethod = '{{ "upi_qr" if upi_ready else "cod" }}';
+var grandTotalFormatted = '₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}';
+var advanceFormatted = '₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }}';
 
-/* ── Method selection ── */
 function selectMethod(method) {
   currentMethod = method;
+  var elUpi = document.getElementById('methodUPI');
+  var elCod = document.getElementById('methodCOD');
+  if (elUpi) elUpi.classList.toggle('selected', method === 'upi_qr');
+  if (elCod) elCod.classList.toggle('selected', method === 'cod');
 
-  document.getElementById('methodUPI').classList.toggle('selected', method === 'upi');
-  document.getElementById('methodCOD').classList.toggle('selected', method === 'cod');
-  document.getElementById('panelUPI').style.display  = method === 'upi' ? 'block' : 'none';
-  document.getElementById('panelCOD').style.display  = method === 'cod' ? 'flex' : 'none';
+  var pUpi = document.getElementById('panelUPI');
+  var pCod = document.getElementById('panelCOD');
+  if (pUpi) pUpi.style.display = method === 'upi_qr' ? 'block' : 'none';
+  if (pCod) pCod.style.display = method === 'cod' ? 'flex' : 'none';
 
-  document.getElementById('paymentMethodField').value =
-    method === 'upi' ? 'UPI' : 'Cash on Delivery';
+  document.getElementById('paymentMethodField').value = method;
   document.getElementById('payBtnLabel').textContent =
-    method === 'upi' ? ('Pay via UPI — ' + totalFormatted) : ('Place Order (COD) — ' + totalFormatted);
+    method === 'upi_qr'
+      ? ('Place Order (UPI QR) — ' + grandTotalFormatted)
+      : ('Place Order (COD 50% Adv) — ' + advanceFormatted + ' Now');
 }
 
-/* ── UPI app selection ── */
-function selectApp(app) {
-  selectedApp = app;
-  ['gpay','phonepe','paytm','bhim'].forEach(function(a) {
-    document.getElementById('app-' + a).classList.toggle('selected', a === app);
-  });
-  document.getElementById('upiIdInput').value = '';
-  document.getElementById('upiVerifyMsg').style.display = 'none';
-}
-
-/* ── UPI ID verify (format check) ── */
-function verifyUPIId() {
-  var val = document.getElementById('upiIdInput').value.trim();
-  var msg = document.getElementById('upiVerifyMsg');
-  var valid = /^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(val);
-  msg.style.display = 'block';
-  if (valid) {
-    msg.style.color = 'var(--color-success)';
-    msg.textContent = '✓ UPI ID looks valid';
-    selectedApp = 'manual';
-  } else {
-    msg.style.color = 'var(--color-danger)';
-    msg.textContent = '✗ Invalid UPI ID — format: yourname@ybl or yourname@okaxis';
-  }
+function copyCheckoutUpi() {
+  var el = document.getElementById('merchantUpiId');
+  if (!el) return;
+  navigator.clipboard && navigator.clipboard.writeText(el.textContent.trim());
 }
 
 /* ── Shipping validation ── */
@@ -454,65 +462,11 @@ function validateShipping() {
   return true;
 }
 
-/* ── Main pay handler ── */
+/* ── Main Place Order handler (never auto-marks paid) ── */
 function handlePayment() {
   if (!validateShipping()) { return; }
-
-  if (currentMethod === 'cod') {
-    document.getElementById('paymentMethodField').value = 'Cash on Delivery';
-    document.getElementById('checkoutForm').submit();
-    return;
-  }
-
-  var upiId = document.getElementById('upiIdInput').value.trim();
-  var errBox = document.getElementById('checkoutClientError');
-
-  if (!selectedApp && !upiId) {
-    errBox.textContent = 'Please select a UPI app or enter your UPI ID to continue.';
-    errBox.style.display = 'flex';
-    return;
-  }
-
-  if (upiId && !/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upiId)) {
-    errBox.textContent = 'Please enter a valid UPI ID before paying.';
-    errBox.style.display = 'flex';
-    return;
-  }
-
-  var modal   = document.getElementById('payModal');
-  var title   = document.getElementById('modalTitle');
-  var msg     = document.getElementById('modalMsg');
-
-  var appNames = { gpay:'Google Pay', phonepe:'PhonePe', paytm:'Paytm', bhim:'BHIM UPI', manual:'UPI' };
-  var appName  = appNames[selectedApp] || 'UPI';
-
-  modal.classList.add('show');
-
-  var steps = [
-    { t:'Initiating ' + appName + ' payment…', m:'Connecting to UPI network' },
-    { t:'Sending payment request…',             m:'Waiting for your approval in ' + appName },
-    { t:'Verifying transaction…',               m:'Confirming with bank' }
-  ];
-
-  var step = 0;
-  title.textContent = steps[0].t;
-  msg.textContent   = steps[0].m;
-
-  var interval = setInterval(function() {
-    step++;
-    if (step < steps.length) {
-      title.textContent = steps[step].t;
-      msg.textContent   = steps[step].m;
-    } else {
-      clearInterval(interval);
-      title.textContent = 'Payment Received!';
-      msg.textContent   = 'Placing your pottery order…';
-      document.getElementById('paymentMethodField').value = 'UPI';
-      setTimeout(function() {
-        document.getElementById('checkoutForm').submit();
-      }, 900);
-    }
-  }, 1100);
+  document.getElementById('paymentMethodField').value = currentMethod;
+  document.getElementById('checkoutForm').submit();
 }
 
 /* ── Saved address autofill ── */

@@ -74,15 +74,48 @@ CREATE TABLE IF NOT EXISTS cart_items (
     CONSTRAINT fk_cart_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS store_settings (
+    id INT PRIMARY KEY,
+    upi_enabled TINYINT(1) NOT NULL DEFAULT 0,
+    upi_id VARCHAR(120) NOT NULL DEFAULT '',
+    upi_payee_name VARCHAR(120) NOT NULL DEFAULT 'CLAY CART',
+    cod_enabled TINYINT(1) NOT NULL DEFAULT 1,
+    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    shipping_minor INT NOT NULL DEFAULT 0,
+    tax_rate_bps INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    order_number VARCHAR(32) NULL UNIQUE,
     customer_id INT NULL,
     total_amount DECIMAL(10, 2) NOT NULL,
-    order_status VARCHAR(40) NOT NULL DEFAULT 'Pending',
+    subtotal_minor INT NOT NULL DEFAULT 0,
+    discount_minor INT NOT NULL DEFAULT 0,
+    shipping_minor INT NOT NULL DEFAULT 0,
+    tax_minor INT NOT NULL DEFAULT 0,
+    grand_total_minor INT NOT NULL DEFAULT 0,
+    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    order_status VARCHAR(40) NOT NULL DEFAULT 'order_placed',
     payment_method VARCHAR(60) NOT NULL,
-    payment_status VARCHAR(40) NOT NULL DEFAULT 'Pending',
+    payment_status VARCHAR(40) NOT NULL DEFAULT 'pending',
+    advance_amount_minor INT NOT NULL DEFAULT 0,
+    remaining_amount_minor INT NOT NULL DEFAULT 0,
+    advance_paid TINYINT(1) NOT NULL DEFAULT 0,
+    customer_utr VARCHAR(64) NULL,
+    transaction_ref VARCHAR(64) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS order_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    event_type VARCHAR(64) NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_order_events_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS shipping_details (
@@ -104,6 +137,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     product_name VARCHAR(150) NOT NULL,
     quantity INT NOT NULL,
     unit_price DECIMAL(10, 2) NOT NULL,
+    unit_price_minor INT NOT NULL DEFAULT 0,
     CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
 );
