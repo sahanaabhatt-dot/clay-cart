@@ -306,7 +306,7 @@
             {% for item in cart_items %}
             <div class="co-item-row">
               {% if item.image_url %}
-              <img src="{{ url_for('static', filename='images/' + item.image_url) }}" alt="{{ item.name }}" class="co-item-thumb" />
+              <img src="{{ item.image_url|media_url }}" alt="{{ item.name }}" class="co-item-thumb" />
               {% endif %}
               <div style="flex:1;min-width:0;">
                 <div style="font-weight:600;font-size:0.92rem;font-family:var(--font-display);

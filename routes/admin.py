@@ -1,4 +1,5 @@
 import os
+import secrets
 from functools import wraps
 from flask import Blueprint, Response, render_template, request, redirect, url_for, session, flash
 from werkzeug.utils import secure_filename
@@ -41,18 +42,49 @@ def _get_available_images():
 def _handle_image_upload(file_storage, fallback_name):
     if not file_storage or not file_storage.filename:
         return fallback_name
+
     ext = file_storage.filename.rsplit(".", 1)[-1].lower() if "." in file_storage.filename else ""
     if ext not in Config.ALLOWED_EXTENSIONS:
+        flash("Invalid image format.", "error")
         return fallback_name
+
+    if all([
+        Config.CLOUDINARY_CLOUD_NAME,
+        Config.CLOUDINARY_API_KEY,
+        Config.CLOUDINARY_API_SECRET
+    ]):
+        try:
+            import cloudinary
+            import cloudinary.uploader
+
+            cloudinary.config(
+                cloud_name=Config.CLOUDINARY_CLOUD_NAME,
+                api_key=Config.CLOUDINARY_API_KEY,
+                api_secret=Config.CLOUDINARY_API_SECRET,
+                secure=True
+            )
+
+            file_storage.stream.seek(0)
+            result = cloudinary.uploader.upload(
+                file_storage.stream,
+                folder="clay-cart/uploads",
+                resource_type="image"
+            )
+            return result["secure_url"]
+
+        except Exception:
+            flash("Cloudinary upload failed. Please try again.", "error")
+            return fallback_name
+
     filename = secure_filename(file_storage.filename)
+    filename = f"{secrets.token_hex(4)}_{filename}"
     try:
         os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
         file_storage.save(os.path.join(Config.UPLOAD_FOLDER, filename))
         return filename
     except OSError:
-        flash("File upload is disabled on read-only serverless hosting; using selected pottery image instead.", "warning")
+        flash("Image upload failed.", "error")
         return fallback_name
-
 
 @admin_bp.route("/login", methods=["GET", "POST"])
 def login():

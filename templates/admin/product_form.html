@@ -86,7 +86,7 @@
     <span class="section-eyebrow" style="margin-bottom:0;">Image Preview</span>
     <div class="admin-img-preview">
       {% set preview_img = product.image_url if product else (form.get('image_url') or (available_images[0] if available_images else 'prod-clay-handi.jpg')) %}
-      <img id="prodPreviewImg" src="{{ url_for('static', filename='images/' + preview_img) }}" alt="Selected pottery preview" />
+      <img id="prodPreviewImg" src="{{ preview_img|media_url }}" alt="Selected pottery preview" />
     </div>
     <p id="prodPreviewLabel" style="font-size:0.8rem; color:var(--color-dark-muted); word-break:break-word;">{{ preview_img }}</p>
   </div>

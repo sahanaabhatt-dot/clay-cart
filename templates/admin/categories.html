@@ -67,7 +67,7 @@
           <tr>
             <td>#{{ cat.id }}</td>
             <td>
-              <img src="{{ url_for('static', filename='images/' + (cat.image_file or 'prod-clay-handi.jpg')) }}" alt="{{ cat.name }}" class="thumb-sm" loading="lazy" />
+              <img src="{{ (cat.image_file or 'prod-clay-handi.jpg')|media_url }}" alt="{{ cat.name }}" class="thumb-sm" loading="lazy" />
             </td>
             <td><strong>{{ cat.name }}</strong></td>
             <td style="font-size: 0.85rem; color: var(--color-dark-muted);">{{ cat.description }}</td>

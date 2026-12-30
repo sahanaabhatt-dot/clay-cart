@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Clay Cart | Handmade Pottery for Everyday Living{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=4" />
@@ -87,7 +87,7 @@
         <div>
           <span class="hp-label">Shop by category</span>
           <h2>Find your kind of <em>clay.</em></h2>
-          <p>Explore thoughtfully curated pottery for cooling, cooking, gifting, décor, and daily rituals.</p>
+          <p>Explore thoughtfully curated pottery for cooling, cooking, gifting, dÃ©cor, and daily rituals.</p>
         </div>
         <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
           View all products
@@ -99,7 +99,7 @@
         {% for cat in categories %}
         <a href="{{ url_for('customer.shop', category=cat.id) }}" class="hp-category-card reveal">
           <div class="hp-category-media">
-            <img src="{{ url_for('static', filename='images/' + cat.image_file) }}?v=6" alt="{{ cat.name }}" loading="lazy" />
+            <img src="{{ cat.image_file|media_url }}?v=6" alt="{{ cat.name }}" loading="lazy" />
             <span class="hp-category-arrow" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
             </span>
@@ -135,7 +135,7 @@
         {% for product in featured_products %}
         <article class="hp-product-card reveal">
           <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="hp-product-media">
-            <img src="{{ url_for('static', filename='images/' + product.image_url) }}?v=6" alt="{{ product.name }}" loading="lazy" />
+            <img src="{{ product.image_url|media_url }}?v=6" alt="{{ product.name }}" loading="lazy" />
             <span class="hp-product-pill">{{ product.category_name }}</span>
             {% if product.stock_quantity <= 0 %}
               <span class="hp-product-flag hp-flag-out">Out of stock</span>
@@ -153,7 +153,7 @@
               <a href="{{ url_for('customer.product_detail', product_id=product.id) }}">{{ product.name }}</a>
             </h3>
             <div class="hp-product-price-row">
-              <strong class="hp-price">₹{{ "{:,.0f}".format(product.price) }}</strong>
+              <strong class="hp-price">â‚¹{{ "{:,.0f}".format(product.price) }}</strong>
               {% if product.stock_quantity > 0 %}
                 <span class="stock-badge stock-in"><span class="hp-dot"></span>In stock</span>
               {% else %}
@@ -271,7 +271,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 5H6l1-5Z"/><path d="M6 7v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7"/><path d="M10 12h4"/></svg>
           </span>
           <h3>Made for living</h3>
-          <p>Cooking, serving, storing and lighting — useful pottery for kitchens, homes and rituals.</p>
+          <p>Cooking, serving, storing and lighting â€” useful pottery for kitchens, homes and rituals.</p>
         </div>
         <div class="hp-value reveal reveal-delay-3">
           <span class="hp-value-icon" aria-hidden="true">
@@ -301,7 +301,7 @@
             cool summer water and traditions passed from one hand to another at Kumbhar Wada.
           </p>
           <p>
-            Led by artisan heritage, Clay Cart connects traditional Indian kumhars directly with modern homes —
+            Led by artisan heritage, Clay Cart connects traditional Indian kumhars directly with modern homes â€”
             preserving timeless wheel-thrown techniques while making everyday clayware easy to discover and order.
           </p>
           <div class="hp-story-stats">
@@ -353,7 +353,7 @@
 
       <div class="testimonials-grid">
         <div class="testimonial-card reveal">
-          <div class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <div class="testimonial-stars" aria-label="5 out of 5 stars">â˜…â˜…â˜…â˜…â˜…</div>
           <p class="testimonial-quote">"Our terracotta matka keeps drinking water naturally chilled without electricity. It feels like bringing my grandmother's kitchen home."</p>
           <div class="testimonial-author">
             <strong>Meera Kulkarni</strong>
@@ -361,7 +361,7 @@
           </div>
         </div>
         <div class="testimonial-card reveal reveal-delay-1">
-          <div class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <div class="testimonial-stars" aria-label="5 out of 5 stars">â˜…â˜…â˜…â˜…â˜…</div>
           <p class="testimonial-quote">"The clay handi arrived cushioned in eco-friendly packing without a single crack. Slow-cooked dal tastes noticeably richer."</p>
           <div class="testimonial-author">
             <strong>Rohan Deshmukh</strong>
@@ -369,7 +369,7 @@
           </div>
         </div>
         <div class="testimonial-card reveal reveal-delay-2">
-          <div class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <div class="testimonial-stars" aria-label="5 out of 5 stars">â˜…â˜…â˜…â˜…â˜…</div>
           <p class="testimonial-quote">"Ordered lotus diyas and kulhads for Diwali hosting. Guests couldn't stop asking where we found such crisp handmade terracotta."</p>
           <div class="testimonial-author">
             <strong>Ananya Rao</strong>
@@ -428,7 +428,7 @@
               </span>
               <div>
                 <strong>Workshop Hours</strong>
-                <span>Mon – Sat · 9:00 AM – 6:30 PM IST</span>
+                <span>Mon â€“ Sat Â· 9:00 AM â€“ 6:30 PM IST</span>
               </div>
             </div>
           </div>
@@ -489,3 +489,4 @@
 
 </div>
 {% endblock %}
+

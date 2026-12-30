@@ -1,5 +1,5 @@
 import os
-from flask import Flask, session
+from flask import Flask, session, url_for
 from config import Config
 from database.db import init_database, get_db_engine
 from models.store_model import StoreModel
@@ -9,6 +9,19 @@ from routes import customer_bp, admin_bp
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    @app.template_filter("media_url")
+    def media_url(value):
+        if not value:
+            return ""
+        value = str(value).strip()
+        if value.startswith(("https://", "http://")):
+            return value
+        value = value.replace("\\", "/").lstrip("/")
+        if value.startswith("images/"):
+            value = value[len("images/"):]
+        return url_for("static", filename="images/" + value)
+
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("Set a strong SECRET_KEY environment variable before production deployment.")
 

@@ -38,7 +38,7 @@
         {% for item in cart_items %}
         <div class="cart-item" data-product-id="{{ item.product_id }}" data-max-stock="{{ item.stock_quantity }}">
           <a href="{{ url_for('customer.product_detail', product_id=item.product_id) }}">
-            <img src="{{ url_for('static', filename='images/' + item.image_url) }}" alt="{{ item.name }}" class="cart-item-img" />
+            <img src="{{ item.image_url|media_url }}" alt="{{ item.name }}" class="cart-item-img" />
           </a>
 
           <div>

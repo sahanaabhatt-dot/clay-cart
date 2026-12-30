@@ -36,7 +36,7 @@
         {% for p in products %}
         <tr>
           <td><strong>#{{ p.id }}</strong></td>
-          <td><img src="{{ url_for('static', filename='images/' + p.image_url) }}" alt="{{ p.name }}" class="thumb-sm" loading="lazy" /></td>
+          <td><img src="{{ p.image_url|media_url }}" alt="{{ p.name }}" class="thumb-sm" loading="lazy" /></td>
           <td><strong>{{ p.name }}</strong></td>
           <td>{{ p.category_name }}</td>
           <td style="max-width: 260px; color: var(--color-dark-muted); font-size: 0.84rem;">
