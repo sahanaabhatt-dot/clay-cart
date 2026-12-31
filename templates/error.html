@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ error_code }} {{ error_title }} — CLAY CART{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 640px;">
+    <div class="card-box" style="text-align: center; padding: 56px 32px;">
+      <div style="font-family: var(--font-display); font-size: 4rem; font-weight: 700; color: var(--color-primary); line-height: 1; margin-bottom: 12px;">
+        {{ error_code }}
+      </div>
+      <h1 style="font-family: var(--font-display); font-size: 1.9rem; margin-bottom: 12px; color: var(--color-dark);">
+        {{ error_title }}
+      </h1>
+      <p style="color: var(--color-dark-muted); max-width: 440px; margin: 0 auto 28px; line-height: 1.7;">
+        {{ error_message }}
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('customer.home') }}" class="btn btn-primary">Back to Home</a>
+        <a href="{{ url_for('customer.shop') }}" class="btn btn-secondary">Browse Pottery</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice #CC-{{ "%05d"|format(order.id) }} — {{ store.name }}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color:#2d1b14; background:#f7f2eb; margin:0; padding:24px; }
+    .inv-sheet { max-width:780px; margin:0 auto; background:#fff; border:1px solid #e7d9c8; border-radius:14px; padding:36px; box-shadow:0 8px 28px rgba(74,48,38,0.08); }
+    .inv-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:2px solid #B65E3C; padding-bottom:18px; margin-bottom:24px; }
+    .inv-brand { font-family: Georgia, serif; font-size:1.7rem; font-weight:700; color:#B65E3C; margin:0; }
+    .inv-meta { text-align:right; font-size:0.88rem; line-height:1.6; }
+    .inv-cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; font-size:0.9rem; line-height:1.6; }
+    .inv-cols h4 { margin:0 0 6px; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; color:#6E5246; }
+    table { width:100%; border-collapse:collapse; margin-bottom:20px; font-size:0.92rem; }
+    th { text-align:left; background:#F5EBDD; padding:10px 12px; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:#4A3026; }
+    td { padding:12px; border-bottom:1px solid #efe4d6; }
+    .num { text-align:right; }
+    .totals { max-width:300px; margin-left:auto; font-size:0.92rem; }
+    .totals-row { display:flex; justify-content:space-between; padding:6px 0; }
+    .totals-grand { border-top:2px solid #4A3026; margin-top:6px; padding-top:10px; font-weight:800; font-size:1.1rem; color:#B65E3C; }
+    .inv-actions { text-align:center; margin-bottom:18px; }
+    .btn { display:inline-block; padding:10px 20px; border-radius:999px; background:#B65E3C; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; border:none; cursor:pointer; margin:0 6px; }
+    .btn-sec { background:#F5EBDD; color:#4A3026; }
+    .inv-foot { margin-top:28px; padding-top:16px; border-top:1px dashed #e7d9c8; font-size:0.82rem; color:#6E5246; text-align:center; }
+    @media print {
+      body { background:#fff; padding:0; }
+      .inv-sheet { box-shadow:none; border:none; border-radius:0; padding:12px; }
+      .inv-actions { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="inv-actions">
+    <button type="button" class="btn" onclick="window.print()">Print / Save as PDF</button>
+    <a href="{{ url_for('customer.order_confirmation', order_id=order.id) }}" class="btn btn-sec">Back to Order</a>
+  </div>
+  <div class="inv-sheet">
+    <div class="inv-head">
+      <div>
+        <h1 class="inv-brand">{{ store.name }}</h1>
+        <div style="font-size:0.85rem;color:#6E5246;margin-top:4px;line-height:1.5;">
+          {{ store.address }}<br />
+          Phone: {{ store.phone }} · Email: {{ store.email }}
+        </div>
+      </div>
+      <div class="inv-meta">
+        <strong style="font-size:1.1rem;">ORDER INVOICE</strong><br />
+        Invoice #: <strong>CC-{{ "%05d"|format(order.id) }}</strong><br />
+        Date: {{ order.created_at }}<br />
+        Status: <strong>{{ order.order_status }}</strong>
+      </div>
+    </div>
+
+    <div class="inv-cols">
+      <div>
+        <h4>Billed &amp; Shipped To</h4>
+        <strong>{{ order.customer_name }}</strong><br />
+        {{ order.address }}<br />
+        {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br />
+        Phone: {{ order.phone }}
+      </div>
+      <div>
+        <h4>Payment Summary</h4>
+        Method: <strong>{{ order.payment_method }}</strong><br />
+        Payment Status: <strong>{{ order.payment_status }}</strong><br />
+        {% if order.upi_reference %}UTR Ref: <strong>{{ order.upi_reference }}</strong><br />{% endif %}
+        {% if order.razorpay_payment_id %}Payment ID: <strong>{{ order.razorpay_payment_id }}</strong><br />{% endif %}
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Handcrafted Item</th>
+          <th class="num">Qty</th>
+          <th class="num">Unit Price</th>
+          <th class="num">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order_items %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ item.product_name }}</td>
+          <td class="num">{{ item.quantity }}</td>
+          <td class="num">{{ item.unit_price|inr }}</td>
+          <td class="num"><strong>{{ (item.quantity * item.unit_price)|inr }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <div class="totals-row"><span>Subtotal</span><span>{{ order.subtotal_amount|inr }}</span></div>
+      {% if order.discount_amount and order.discount_amount > 0 %}
+      <div class="totals-row" style="color:#4F7245;"><span>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span><span>-{{ order.discount_amount|inr }}</span></div>
+      {% endif %}
+      <div class="totals-row"><span>Shipping</span><span>{% if order.shipping_charge and order.shipping_charge > 0 %}{{ order.shipping_charge|inr }}{% else %}FREE{% endif %}</span></div>
+      <div class="totals-row totals-grand"><span>Grand Total</span><span>{{ order.total_amount|inr }}</span></div>
+    </div>
+
+    <div class="inv-foot">
+      Thank you for supporting traditional Indian kumhar artisans at {{ store.name }}!<br />
+      For support, contact {{ store.email }} or {{ store.phone }}.
+    </div>
+  </div>
+</body>
+</html>

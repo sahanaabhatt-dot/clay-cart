@@ -1,5 +1,6 @@
 import os
-from flask import Flask, session, url_for
+import secrets
+from flask import Flask, abort, request, session, url_for
 from config import Config
 from database.db import init_database, get_db_engine
 from models.store_model import StoreModel
@@ -9,6 +10,28 @@ from routes import customer_bp, admin_bp
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
+    app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
+    app.config.setdefault("SESSION_COOKIE_SECURE", bool(os.environ.get("RENDER")))
+
+    def get_csrf_token():
+        token = session.get("_csrf_token")
+        if not token:
+            token = secrets.token_urlsafe(32)
+            session["_csrf_token"] = token
+        return token
+
+    app.jinja_env.globals["csrf_token"] = get_csrf_token
+
+    @app.before_request
+    def protect_state_changes():
+        if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
+            return None
+        expected = session.get("_csrf_token")
+        supplied = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token")
+        if not expected or not supplied or not secrets.compare_digest(str(expected), str(supplied)):
+            abort(400, description="Your form session expired. Refresh the page and try again.")
+        return None
 
     @app.template_filter("media_url")
     def media_url(value):

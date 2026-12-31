@@ -68,3 +68,14 @@ The app uses secure password hashing, HTTP-only/SameSite session cookies, produc
 ## Shop improvements
 
 The shop supports search, category, price range, stock availability, and recommended/newest or price sorting. Buy Now is available on product cards and product detail pages.
+
+
+## Customer experience and security improvements
+
+- Customers can save products to a persistent wishlist after signing in.
+- Customers can track an order using its Clay Cart order number and the phone number used at checkout.
+- Contact Us submissions are stored in the database and can be managed from Admin → Customer Messages.
+- Product reviews are limited to delivered orders, one review per product per order, and require administrator approval before appearing publicly.
+- POST requests are protected with session-based CSRF tokens.
+- Database startup creates the review, wishlist and contact-message tables when they are missing.
+- Storefront and admin layouts include additional small-screen responsive safeguards.

@@ -1,4 +1,5 @@
-import re
+﻿import re
+import qrcode
 from urllib.parse import quote
 
 UPI_ID_RE = re.compile(r"^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z0-9.\-]{2,32}$")
@@ -52,7 +53,7 @@ ORDER_STATUS_LABELS = {
 PAYMENT_STATUS_LABELS = {
     "pending": "Pending Payment",
     "verification_pending": "Verification Pending",
-    "cod_pending": "COD Pending (50% Remaining)",
+    "cod_pending": "Cash on Delivery",
     "paid": "Paid",
     "failed": "Failed",
     "refunded": "Refunded",
@@ -105,9 +106,8 @@ def calculate_cart_totals(items, settings: dict, discount_minor: int = 0) -> dic
     tax_minor = (taxable_minor * tax_rate_bps + 5000) // 10000 if tax_rate_bps > 0 else 0
     grand_total_minor = subtotal_minor - discount_minor + shipping_minor + tax_minor
 
-    # Half-up integer split matching Math.round(grandTotalMinor / 2)
-    advance_amount_minor = (grand_total_minor + 1) // 2
-    remaining_amount_minor = grand_total_minor - advance_amount_minor
+    advance_amount_minor = 0
+    remaining_amount_minor = grand_total_minor
 
     return {
         "subtotal_minor": subtotal_minor,
@@ -162,8 +162,6 @@ def can_advance_to_status(order: dict, target_status: str) -> tuple[bool, str | 
         p_status = order.get("payment_status")
         if method == "upi_qr" and p_status != "paid":
             return False, "UPI QR order must be verified as 'paid' before confirming or dispatching."
-        if method == "cod" and not bool(order.get("advance_paid")):
-            return False, "50% COD advance must be verified before confirming or dispatching."
 
     return True, None
 
@@ -418,22 +416,35 @@ def _encode_qr_matrix(text: str) -> list[list[bool]]:
     return grid
 
 
-def generate_qr_svg(data: str, module_px: int = 5, border: int = 2) -> str:
-    """Render a crisp inline <svg> QR code for the given payload."""
-    matrix = _encode_qr_matrix(data)
-    n = len(matrix)
-    total = (n + border * 2) * module_px
+
+def generate_qr_svg(data: str, module_px: int = 8, border: int = 4) -> str:
+    """Generate a standard, high-compatibility UPI QR code as SVG."""
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=module_px,
+        border=border,
+    )
+    qr.add_data(data)
+    qr.make(fit=True)
+
+    matrix = qr.get_matrix()
+    size = len(matrix)
+
     rects = []
-    for r in range(n):
-        for c in range(n):
-            if matrix[r][c]:
-                x = (c + border) * module_px
-                y = (r + border) * module_px
-                rects.append(f'<rect x="{x}" y="{y}" width="{module_px}" height="{module_px}"/>')
+    for r, row in enumerate(matrix):
+        for c, value in enumerate(row):
+            if value:
+                rects.append(
+                    f'<rect x="{c}" y="{r}" width="1" height="1"/>'
+                )
+
     return (
         f'<svg class="qr-code-svg" xmlns="http://www.w3.org/2000/svg" '
-        f'viewBox="0 0 {total} {total}" width="220" height="220" role="img" aria-label="UPI Payment QR Code">'
-        f'<rect width="{total}" height="{total}" fill="#ffffff"/>'
-        f'<g fill="#1c1410">{"".join(rects)}</g>'
+        f'viewBox="0 0 {size} {size}" width="320" height="320" '
+        f'role="img" aria-label="UPI Payment QR Code" '
+        f'shape-rendering="crispEdges">'
+        f'<rect width="{size}" height="{size}" fill="#ffffff"/>'
+        f'<g fill="#000000">{"".join(rects)}</g>'
         f'</svg>'
     )

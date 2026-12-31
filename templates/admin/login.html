@@ -39,6 +39,7 @@
     {% endif %}
 
     <form action="{{ url_for('admin.login') }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <div class="form-group">
         <label class="form-label" for="adminUser">Username</label>
         <div class="input-icon-wrap">

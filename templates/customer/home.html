@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Clay Cart | Handmade Pottery for Everyday Living{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=4" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=5" />
 {% endblock %}
 {% block content %}
 <div class="hp-home">
@@ -166,6 +166,7 @@
                 Add to cart
               </button>
               <form action="{{ url_for('customer.buy_now', product_id=product.id) }}" method="post" class="hp-buy-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="quantity" value="1" />
                 <button type="submit" class="hp-btn hp-btn-primary hp-btn-sm" {% if product.stock_quantity <= 0 %}disabled{% endif %}>Buy now</button>
               </form>
@@ -348,31 +349,31 @@
       <div class="section-header reveal">
         <span class="section-eyebrow">Warm Words</span>
         <h2 class="section-title">Loved in Indian homes</h2>
-        <p class="section-subtitle">Stories of earthy cooking, cool summer water, and festive corners shaped by clay.</p>
+        <p class="section-subtitle">A few sample stories showing how handmade clay can fit into everyday homes. Verified buyer reviews will appear here as they are approved.</p>
       </div>
 
       <div class="testimonials-grid">
         <div class="testimonial-card reveal">
           <div class="testimonial-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <p class="testimonial-quote">"Our terracotta matka keeps drinking water naturally chilled without electricity. It feels like bringing my grandmother's kitchen home."</p>
+          <p class="testimonial-quote">"I bought the matka for daily use and really like how cool the water stays. It also looks lovely in my kitchen."</p>
           <div class="testimonial-author">
-            <strong>Meera Kulkarni</strong>
+            <strong>Sahana</strong>
             <span class="sample-tag">Clay Pots</span>
           </div>
         </div>
         <div class="testimonial-card reveal reveal-delay-1">
           <div class="testimonial-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <p class="testimonial-quote">"The clay handi arrived cushioned in eco-friendly packing without a single crack. Slow-cooked dal tastes noticeably richer."</p>
+          <p class="testimonial-quote">"The handi was packed carefully and reached me safely. I have used it a few times for cooking and love its traditional look."</p>
           <div class="testimonial-author">
-            <strong>Rohan Deshmukh</strong>
+            <strong>Deepika</strong>
             <span class="sample-tag">Kitchenware</span>
           </div>
         </div>
         <div class="testimonial-card reveal reveal-delay-2">
           <div class="testimonial-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <p class="testimonial-quote">"Ordered lotus diyas and kulhads for Diwali hosting. Guests couldn't stop asking where we found such crisp handmade terracotta."</p>
+          <p class="testimonial-quote">"I ordered the diyas for a small celebration at home. They looked beautiful when lit and added a warm festive touch."</p>
           <div class="testimonial-author">
-            <strong>Ananya Rao</strong>
+            <strong>Shreya</strong>
             <span class="sample-tag">Diyas &amp; Lamps</span>
           </div>
         </div>
@@ -436,7 +437,7 @@
 
         <div class="hp-contact-form-card reveal reveal-delay-1">
           <h3>Send a message</h3>
-          <p class="hp-form-note">We'll prepare your inquiry to send directly via email to our workshop.</p>
+          <p class="hp-form-note">Send your question to our workshop. The team can review and manage your message from the admin dashboard.</p>
 
           <div class="alert alert-error" id="contactFormError" style="display:none;"></div>
           <div class="alert alert-success" id="contactFormSuccess" style="display:none;"></div>
@@ -466,7 +467,7 @@
               <textarea id="contactMessage" name="cmessage" rows="4" class="form-control" placeholder="Tell us how we can help..." required></textarea>
             </div>
             <button type="submit" class="hp-btn hp-btn-primary btn-block">
-              Prepare Message
+              Send Message
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
           </form>
@@ -489,3 +490,4 @@
 
 </div>
 {% endblock %}
+

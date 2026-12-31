@@ -48,6 +48,7 @@
       {% endif %}
 
       <form action="{{ url_for('customer.login') }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <input type="hidden" name="next" value="{{ next_url }}" />
 
         <div class="form-group">

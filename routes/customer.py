@@ -101,11 +101,51 @@ def product_detail(product_id):
         return redirect(url_for("customer.shop"))
 
     related_products = StoreModel.get_related_products(product["category_id"], product_id, limit=4)
+    reviews = StoreModel.get_product_reviews(product_id)
+    reviewable_orders = []
+    if session.get("customer_id"):
+        reviewable_orders = StoreModel.get_reviewable_orders(session["customer_id"], product_id)
+    review_count = len(reviews)
+    average_rating = round(sum(review["rating"] for review in reviews) / review_count, 1) if review_count else 0
     return render_template(
         "customer/product_detail.html",
         product=product,
         related_products=related_products,
+        reviews=reviews,
+        reviewable_orders=reviewable_orders,
+        review_count=review_count,
+        average_rating=average_rating,
     )
+
+
+@customer_bp.route("/product/<int:product_id>/review", methods=["POST"])
+def submit_product_review(product_id):
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        flash("Please sign in to submit a product review.", "warning")
+        return redirect(url_for("customer.login", next=url_for("customer.product_detail", product_id=product_id)))
+
+    product = StoreModel.get_product_by_id(product_id)
+    if not product:
+        flash("Product not found.", "error")
+        return redirect(url_for("customer.shop"))
+
+    try:
+        order_id = int(request.form.get("order_id", "0"))
+        rating = int(request.form.get("rating", "0"))
+    except (TypeError, ValueError):
+        flash("Please select a valid order and star rating.", "error")
+        return redirect(url_for("customer.product_detail", product_id=product_id))
+
+    ok, message = StoreModel.create_product_review(
+        customer_id,
+        order_id,
+        product_id,
+        rating,
+        request.form.get("review_text", ""),
+    )
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("customer.product_detail", product_id=product_id))
 
 
 @customer_bp.route("/register", methods=["GET", "POST"])
@@ -177,7 +217,7 @@ def login():
     return render_template("customer/login.html", error=None, email="", next_url=next_url)
 
 
-@customer_bp.route("/logout")
+@customer_bp.route("/logout", methods=["POST"])
 def logout():
     session.pop("customer_id", None)
     flash("You have been logged out.", "success")
@@ -529,3 +569,69 @@ def cancel_order(order_id):
     ok, message = StoreModel.cancel_customer_order(order_id, customer_id)
     flash(message, "success" if ok else "error")
     return redirect(url_for("customer.my_orders"))
+
+
+@customer_bp.route("/track-order", methods=["GET", "POST"])
+def track_order():
+    order = None
+    order_items = []
+    order_ref = request.form.get("order_id", "").strip() if request.method == "POST" else ""
+    phone = request.form.get("phone", "").strip() if request.method == "POST" else ""
+    error = None
+    if request.method == "POST":
+        raw_id = order_ref.upper().replace("CC-", "").strip()
+        if not raw_id.isdigit() or not re.fullmatch(r"[0-9]{10}", phone):
+            error = "Enter a valid order number and 10-digit checkout phone number."
+        else:
+            candidate, items = StoreModel.get_order_details(int(raw_id))
+            if candidate and (candidate.get("phone") or "").strip() == phone:
+                order, order_items = candidate, items
+                labels = {
+                    "order_placed": "Order Placed", "order_confirmed": "Order Confirmed",
+                    "in_production": "In Production", "quality_check": "Quality Check",
+                    "ready_to_ship": "Ready to Ship", "out_for_delivery": "Out for Delivery",
+                    "delivered": "Delivered", "cancelled": "Cancelled",
+                }
+                order["order_status"] = labels.get(str(order.get("order_status", "")).lower(), order.get("order_status"))
+                order["payment_status"] = str(order.get("payment_status", "")).replace("_", " ").title()
+            else:
+                error = "We could not find an order matching those details."
+    return render_template("customer/track_order.html", order=order, order_items=order_items,
+                           order_ref=order_ref, phone=phone, error=error)
+
+
+@customer_bp.route("/wishlist")
+def wishlist():
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        flash("Please sign in to view your wishlist.", "warning")
+        return redirect(url_for("customer.login", next=url_for("customer.wishlist")))
+    return render_template("customer/wishlist.html", items=StoreModel.get_customer_wishlist(customer_id))
+
+
+@customer_bp.route("/api/wishlist/toggle", methods=["POST"])
+def wishlist_toggle():
+    customer_id = session.get("customer_id")
+    if not customer_id:
+        return jsonify({"success": False, "message": "Please sign in to use your wishlist."}), 401
+    data = request.get_json(silent=True) or {}
+    try:
+        product_id = int(data.get("product_id", 0))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "message": "Invalid product."}), 400
+    ok, message, saved = StoreModel.toggle_wishlist(customer_id, product_id)
+    return jsonify({"success": ok, "message": message, "saved": saved}), (200 if ok else 400)
+
+
+@customer_bp.route("/contact", methods=["POST"])
+def contact_message():
+    data = request.get_json(silent=True) or request.form
+    name = str(data.get("cname", "")).strip()
+    email = str(data.get("cemail", "")).strip()
+    phone = str(data.get("cphone", "")).strip()
+    topic = str(data.get("ctopic", "General Question")).strip()[:120]
+    message = str(data.get("cmessage", "")).strip()
+    if not name or len(name) > 120 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 190 or len(message) < 5 or len(message) > 5000:
+        return jsonify({"success": False, "message": "Please enter a valid name, email and message (5–5,000 characters)."}), 400
+    StoreModel.create_contact_message(name, email, phone, topic, message)
+    return jsonify({"success": True, "message": "Thank you. Your message has been sent to the Clay Cart team."})

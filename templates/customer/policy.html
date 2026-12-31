@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% set meta = {
+  'care': {
+    'title': 'Terracotta Care Guide',
+    'eyebrow': 'Keep Your Clay Beautiful',
+    'subtitle': 'Simple seasoning, cleaning, and storage habits that help handmade pottery last for years.'
+  },
+  'shipping': {
+    'title': 'Shipping & Packaging Policy',
+    'eyebrow': 'Safe Artisan Transit',
+    'subtitle': 'How we cushion, pack, and dispatch fragile handcrafted terracotta across India.'
+  },
+  'returns': {
+    'title': 'Returns, Damage & Refunds',
+    'eyebrow': 'Peace of Mind Guarantee',
+    'subtitle': 'What to do if a pottery piece arrives damaged or you need to cancel an order.'
+  },
+  'privacy': {
+    'title': 'Privacy Policy',
+    'eyebrow': 'Your Trust Matters',
+    'subtitle': 'How CLAY CART handles your account, delivery address, and payment information.'
+  },
+  'terms': {
+    'title': 'Terms & Conditions',
+    'eyebrow': 'Store Policies',
+    'subtitle': 'Terms governing handcrafted orders, pricing, cancellations, and website use.'
+  }
+}[page_key] %}
+
+{% block title %}{{ meta.title }} — {{ store.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <span>{{ meta.title }}</span>
+    </div>
+    <span class="section-eyebrow" style="margin-top:8px;">{{ meta.eyebrow }}</span>
+    <h1>{{ meta.title }}</h1>
+    <p class="page-banner-sub">{{ meta.subtitle }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <div class="card-box" style="padding:36px; line-height:1.8; color:var(--color-dark);">
+      {% if page_key == 'care' %}
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">1. Seasoning Before First Use</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Submerge unglazed clay water pots, matkas, and cookware in clean room-temperature water for <strong>8–12 hours</strong> before first use. This closes micro-pores slightly, strengthens the walls, and brings out a pleasant earthy aroma.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">2. Gentle Daily Cleaning</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Always wash terracotta with warm water and a soft coir/sponge scrubber. Avoid harsh chemical dish liquids because porous clay can absorb soap fragrances. Baking soda or lemon juice works naturally for deep cleaning.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">3. Drying &amp; Heat Care</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Let vessels dry completely in an airy, sunlit corner before storing. When cooking with clay handis, start on a <strong>low flame</strong> and avoid placing hot cookware directly onto cold wet granite or steel.</p>
+      {% elif page_key == 'shipping' %}
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Shipping Charges</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">We offer <strong>FREE standard shipping</strong> on all orders above <strong>{{ store.free_shipping_threshold|inr_auto }}</strong>. Orders below that amount carry a flat ₹{{ "%.0f"|format(store.flat_shipping_charge) }} delivery fee.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Processing &amp; Delivery Time</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Orders are carefully inspected, cushioned with eco-friendly corrugated wraps and straw/kraft padding, and dispatched within <strong>1–2 business days</strong>. Standard pan-India delivery takes <strong>3–7 business days</strong>.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Order Tracking</h2>
+        <p style="color:var(--color-dark-muted);">You can check live status anytime via <a href="{{ url_for('customer.track_order') }}" style="color:var(--color-primary);font-weight:700;text-decoration:underline;">Track Order</a> using your Order ID and phone number.</p>
+      {% elif page_key == 'returns' %}
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Transit Breakage Replacement</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Because every item is handmade terracotta, if any piece arrives cracked or damaged in transit, share an unboxing photo within <strong>48 hours of delivery</strong> at <a href="mailto:{{ store.email }}" style="color:var(--color-primary);font-weight:700;">{{ store.email }}</a> or WhatsApp {{ store.phone }}. We'll arrange a free replacement or full refund.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Cancellations</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Customers can cancel any <strong>Pending</strong> order directly from <a href="{{ url_for('customer.my_orders') }}" style="color:var(--color-primary);font-weight:700;text-decoration:underline;">My Orders</a>. Inventory is restored immediately.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Refund Timeline</h2>
+        <p style="color:var(--color-dark-muted);">Verified online refunds are initiated within 2 business days and typically reflect in your original payment account within 5–7 business days.</p>
+      {% elif page_key == 'privacy' %}
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Information We Collect</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">We collect only the details needed to fulfill your handmade pottery orders: your name, email, phone number, and delivery address. Passwords are stored using salted cryptographic hashing — never in plain text.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Payment Security</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">CLAY CART <strong>never stores card numbers, CVVs, or UPI PINs</strong>. Online card, UPI, and netbanking payments are handled securely through Razorpay (when enabled) or directly via your UPI app.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Data Requests</h2>
+        <p style="color:var(--color-dark-muted);">You may update your profile or delete saved addresses anytime in My Account, or contact <a href="mailto:{{ store.email }}" style="color:var(--color-primary);font-weight:700;">{{ store.email }}</a> to remove your account.</p>
+      {% else %}
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Handmade Variation</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">Every vessel at {{ store.name }} is wheel-thrown and kiln-fired by traditional artisans. Slight differences in tone, weight, or carving confirm authentic handcraftsmanship.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Pricing &amp; Availability</h2>
+        <p style="margin-bottom:18px;color:var(--color-dark-muted);">All prices are listed in Indian Rupees (INR). Stock is deducted atomically when an order is placed to prevent overselling.</p>
+        <h2 style="font-family:var(--font-display);margin-bottom:10px;">Contact Workshop</h2>
+        <p style="color:var(--color-dark-muted);">{{ store.address }} · {{ store.phone }} · {{ store.email }}</p>
+      {% endif %}
+
+      <div style="margin-top:28px;padding-top:18px;border-top:1px solid var(--color-border);display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ url_for('customer.shop') }}" class="btn btn-primary">Shop Pottery</a>
+        <a href="{{ url_for('customer.home') }}#contact-us" class="btn btn-secondary">Contact Workshop</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

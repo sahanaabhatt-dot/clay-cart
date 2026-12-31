@@ -1,0 +1,74 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Customer Inquiries — CLAY CART Admin{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>Workshop Inquiries &amp; Messages</h1>
+    <p style="color: var(--color-dark-muted); font-size: 0.9rem;">Messages submitted from your storefront Contact Us form.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2>All Messages ({{ messages|length }})</h2>
+    <div class="admin-search-bar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="form-control js-admin-filter" data-table="adminMessagesTable" placeholder="Search sender, topic, message…" aria-label="Search messages" />
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table" id="adminMessagesTable">
+      <thead>
+        <tr>
+          <th>Sender</th>
+          <th>Topic &amp; Message</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in messages %}
+        <tr>
+          <td>
+            <strong>{{ m.name }}</strong>
+            <div style="font-size:0.78rem;"><a href="mailto:{{ m.email }}" style="color:var(--color-primary);">{{ m.email }}</a></div>
+            {% if m.phone %}<div style="font-size:0.76rem;color:var(--color-dark-muted);">{{ m.phone }}</div>{% endif %}
+          </td>
+          <td style="max-width:340px;">
+            <strong style="font-size:0.84rem;">{{ m.topic }}</strong>
+            <p style="margin:4px 0 0;font-size:0.86rem;color:var(--color-dark-muted);white-space:pre-line;">{{ m.message }}</p>
+          </td>
+          <td style="font-size:0.8rem;white-space:nowrap;">{{ m.created_at }}</td>
+          <td>
+            <span class="stock-badge {% if m.status == 'Resolved' %}stock-in{% elif m.status == 'New' %}stock-out{% else %}stock-low{% endif %}">{{ m.status }}</span>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <form method="post" action="{{ url_for('admin.update_message_status', message_id=m.id) }}" style="display:flex;gap:6px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                
+<select name="status" class="form-control" style="padding:5px 8px;font-size:0.8rem;">
+                  {% for st in ['New', 'Read', 'Resolved'] %}
+                    <option value="{{ st }}" {% if m.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.delete_message', message_id=m.id) }}" data-confirm="Delete message from {{ m.name }}?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                
+<button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-dark-muted);">No customer inquiries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

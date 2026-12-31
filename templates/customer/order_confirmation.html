@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Order Details &amp; Payment — CLAY CART{% endblock %}
 
 {% block content %}
@@ -33,7 +33,7 @@
     {% elif order %}
     {% set order_num = order.order_number or ("CC-%05d"|format(order.id)) %}
     {% set grand_minor = order.grand_total_minor if order.grand_total_minor else (order.total_amount * 100)|round|int %}
-    {% set payable_minor = order.advance_amount_minor if order.payment_method == 'cod' else grand_minor %}
+    {% set payable_minor = grand_minor %}
 
     <div class="card-box" style="padding: 36px;">
       <div style="text-align: center; margin-bottom: 26px; padding-bottom: 22px; border-bottom: 1px solid var(--color-border);">
@@ -50,7 +50,7 @@
       </div>
 
       <!-- Live UPI QR & UTR Submission (when unpaid / advance pending) -->
-      {% set needs_advance_or_upi = (order.payment_method == 'upi_qr' and order.payment_status not in ['paid', 'refunded']) or (order.payment_method == 'cod' and not order.advance_paid and order.order_status != 'cancelled') %}
+      {% set needs_advance_or_upi = (order.payment_method == 'upi_qr' and order.payment_status not in ['paid', 'refunded'])  %}
       {% if needs_advance_or_upi %}
       <div style="background: var(--color-secondary); border: 1.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
         <div style="display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center;">
@@ -68,16 +68,13 @@
           <div>
             <h2 style="font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 6px;">
               {% if order.payment_method == 'cod' %}
-                Pay 50% COD Advance via UPI
+                Pay Order Total via UPI
               {% else %}
                 Pay 100% Order Total via UPI
               {% endif %}
             </h2>
             <p style="font-size: 0.92rem; color: var(--color-dark-muted); margin-bottom: 12px;">
               Exact Payable Amount: <strong style="font-size: 1.2rem; color: var(--color-primary);">₹{{ "%.2f"|format(payable_minor / 100) }}</strong>
-              {% if order.payment_method == 'cod' %}
-                <br /><small>Remaining 50% (₹{{ "%.2f"|format((order.remaining_amount_minor or 0) / 100) }}) is payable after delivery.</small>
-              {% endif %}
             </p>
 
             {% if upi_ready %}
@@ -91,6 +88,7 @@
 
             <!-- UTR Submission Form -->
             <form action="{{ url_for('customer.submit_customer_utr', order_id=order.id) }}" method="post" id="utrForm" style="margin-top: 12px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <label class="form-label" for="utrInput">Submit UTR / Transaction Reference (6+ characters) *</label>
               <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <input type="text" id="utrInput" name="utr" class="form-control" minlength="6" required
@@ -122,13 +120,10 @@
         <div style="background-color: var(--color-bg); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
           <h3 style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-dark-muted); margin-bottom: 8px;">Payment &amp; Bill Invoice</h3>
           <p style="font-size: 0.9rem; margin-bottom: 4px;">
-            Method: <strong>{{ 'UPI QR (100% Upfront)' if order.payment_method == 'upi_qr' else 'Cash on Delivery (50% Advance)' }}</strong>
+            Method: <strong>{{ 'UPI QR Payment' if order.payment_method == 'upi_qr' else 'Cash on Delivery (Pay on Delivery)' }}</strong>
           </p>
           <p style="font-size: 0.9rem; margin-bottom: 10px;">
             Status: <strong>{{ payment_status_labels.get(order.payment_status, order.payment_status) }}</strong>
-            {% if order.payment_method == 'cod' and order.advance_paid %}
-              <span class="stock-badge stock-in" style="margin-left: 6px;">50% Advance Verified</span>
-            {% endif %}
           </p>
 
           {% if order.payment_status == 'paid' %}
@@ -137,7 +132,7 @@
             </a>
           {% else %}
             <div style="padding: 10px 12px; border-radius: 8px; background: #fff; border: 1px dashed var(--color-border); font-size: 0.84rem; color: var(--color-dark-muted);">
-              🔒 <strong>Bill Unlocks After Payment Completion</strong>
+              &#128274; <strong>Bill Unlocks After Payment Completion</strong>
             </div>
           {% endif %}
         </div>
@@ -245,3 +240,4 @@ function copySuccessUpi() {
 </script>
 {% endif %}
 {% endblock %}
+

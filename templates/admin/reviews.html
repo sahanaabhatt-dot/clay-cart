@@ -1,0 +1,55 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Customer Reviews — CLAY CART Admin{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+  <div>
+    <h1>Customer Reviews</h1>
+    <p style="color:var(--color-dark-muted);font-size:0.92rem;">Approve genuine reviews from customers whose orders have been delivered.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2>Reviews ({{ reviews|length }})</h2>
+  </div>
+  {% if reviews %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr><th>Product</th><th>Customer</th><th>Rating &amp; Review</th><th>Order</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for review in reviews %}
+          <tr>
+            <td><strong>{{ review.product_name }}</strong></td>
+            <td>{{ review.full_name }}<br><small>{{ review.email }}</small></td>
+            <td><span style="color:#b7791f;letter-spacing:2px;">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span><br>{{ review.review_text }}</td>
+            <td>{{ review.order_number or ('#' ~ review.order_id) }}</td>
+            <td><span class="stock-badge {% if review.status == 'approved' %}stock-in{% elif review.status == 'rejected' %}stock-out{% else %}stock-low{% endif %}">{{ review.status|title }}</span></td>
+            <td style="min-width:150px;">
+              {% if review.status != 'approved' %}
+              <form method="post" action="{{ url_for('admin.update_review_status', review_id=review.id) }}" style="display:inline-block;margin:2px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="status" value="approved" />
+                <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+              </form>
+              {% endif %}
+              {% if review.status != 'rejected' %}
+              <form method="post" action="{{ url_for('admin.update_review_status', review_id=review.id) }}" style="display:inline-block;margin:2px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="status" value="rejected" />
+                <button class="btn btn-secondary btn-sm" type="submit">Reject</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="padding:22px;color:var(--color-dark-muted);">No customer reviews have been submitted yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

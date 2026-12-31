@@ -1,4 +1,4 @@
-{% extends "admin/admin_base.html" %}
+﻿{% extends "admin/admin_base.html" %}
 {% block title %}Order Management — CLAY CART Admin{% endblock %}
 
 {% block content %}
@@ -38,7 +38,7 @@
           <td>
             <strong>#{{ order_num }}</strong>
             <div style="font-size: 0.76rem; color: var(--color-dark-muted);">
-              {{ 'UPI QR (100%)' if order.payment_method == 'upi_qr' else ('COD (50% Adv)' if order.payment_method == 'cod' else order.payment_method) }}
+              {{ 'UPI QR (100%)' if order.payment_method == 'upi_qr' else ('COD (Pay on Delivery)' if order.payment_method == 'cod' else order.payment_method) }}
             </div>
             {% if order.transaction_ref %}
               <div style="font-size: 0.72rem; color: var(--color-dark-muted);">Ref: {{ order.transaction_ref }}</div>
@@ -57,10 +57,6 @@
               Total: ₹{{ "%.2f"|format(total_minor / 100) }}
             </div>
             {% if order.payment_method == 'cod' %}
-              <div style="font-size: 0.76rem; color: var(--color-dark-muted);">
-                50% Adv: ₹{{ "%.2f"|format((order.advance_amount_minor or 0) / 100) }} |
-                Bal: ₹{{ "%.2f"|format((order.remaining_amount_minor or 0) / 100) }}
-              </div>
             {% endif %}
           </td>
           <td style="min-width: 230px;">
@@ -68,9 +64,6 @@
               <span class="stock-badge {% if order.payment_status == 'paid' %}stock-in{% elif order.payment_status in ['failed', 'refunded'] %}stock-out{% else %}stock-low{% endif %}">
                 {{ payment_status_labels.get(order.payment_status, order.payment_status) }}
               </span>
-              {% if order.payment_method == 'cod' and order.advance_paid %}
-                <span class="stock-badge stock-in" style="margin-left: 4px;">50% Adv Verified</span>
-              {% endif %}
             </div>
 
             <div style="font-size: 0.8rem; margin-bottom: 8px;">
@@ -80,24 +73,21 @@
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
               {% if order.payment_method == 'upi_qr' and order.payment_status in ['pending', 'verification_pending'] %}
                 <form action="{{ url_for('admin.verify_upi_payment', order_id=order.id) }}" method="post" class="js-notify-sync">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn btn-primary btn-sm" {% if not order.customer_utr %}disabled title="Requires customer UTR"{% endif %}>
                     Verify Payment / Mark Paid
                   </button>
                 </form>
                 <form action="{{ url_for('admin.reject_upi_payment', order_id=order.id) }}" method="post" class="js-notify-sync">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn btn-danger-outline btn-sm">Reject / Mark Failed</button>
                 </form>
               {% elif order.payment_method == 'cod' %}
-                {% if not order.advance_paid and order.order_status != 'cancelled' %}
-                  <form action="{{ url_for('admin.verify_cod_advance', order_id=order.id) }}" method="post" class="js-notify-sync">
-                    <button type="submit" class="btn btn-primary btn-sm" {% if not order.customer_utr %}disabled title="Requires 50% advance UTR"{% endif %}>
-                      Verify 50% Advance
-                    </button>
-                  </form>
-                {% elif order.advance_paid and order.payment_status != 'paid' and order.order_status == 'delivered' %}
+                {% if order.payment_status != 'paid' and order.order_status == 'delivered' %}
                   <form action="{{ url_for('admin.confirm_cod_collected', order_id=order.id) }}" method="post" class="js-notify-sync">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                     <button type="submit" class="btn btn-primary btn-sm">
-                      Confirm Remaining 50% Collected (Mark Paid)
+                      Confirm COD Collected (Mark Paid)
                     </button>
                   </form>
                 {% endif %}
@@ -106,14 +96,16 @@
               {% if order.payment_status == 'paid' %}
                 <form action="{{ url_for('admin.confirm_refund', order_id=order.id) }}" method="post" class="js-notify-sync"
                       onsubmit="return confirm('Confirm explicit refund for #{{ order_num }}?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn btn-danger-outline btn-sm">Confirm Refund</button>
                 </form>
               {% endif %}
             </div>
           </td>
           <td style="min-width: 220px;">
-            {% set gate_locked = (order.payment_method == 'upi_qr' and order.payment_status != 'paid') or (order.payment_method == 'cod' and not order.advance_paid) %}
+            {% set gate_locked = (order.payment_method == 'upi_qr' and order.payment_status != 'paid') or False %}
             <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="post" class="js-notify-sync" style="display: flex; gap: 6px; align-items: center; margin-bottom: 8px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <select name="order_status" class="form-control" style="padding: 6px 10px; font-size: 0.82rem;">
                 {% for os in order_statuses %}
                   <option value="{{ os }}" {% if order.order_status == os %}selected{% endif %}>
@@ -125,7 +117,7 @@
             </form>
             {% if gate_locked and order.order_status != 'cancelled' %}
               <div style="font-size: 0.74rem; color: var(--color-danger); margin-bottom: 6px;">
-                Transport gated until {{ 'full UPI payment is verified' if order.payment_method == 'upi_qr' else '50% COD advance is verified' }}.
+                Transport gated until {{ 'full UPI payment is verified' if order.payment_method == 'upi_qr' else 'COD payment is collected on delivery' }}.
               </div>
             {% endif %}
 

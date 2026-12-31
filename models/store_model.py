@@ -1,4 +1,4 @@
-import secrets
+﻿import secrets
 from werkzeug.security import generate_password_hash, check_password_hash
 from database.db import query_all, query_one, execute_query, get_connection, get_db_engine
 from services.payment_service import (
@@ -455,8 +455,8 @@ class StoreModel:
             remaining_amount_minor = 0
         else:
             payment_status = "cod_pending"
-            advance_amount_minor = totals["advance_amount_minor"]
-            remaining_amount_minor = totals["remaining_amount_minor"]
+            advance_amount_minor = 0
+            remaining_amount_minor = totals["grand_total_minor"]
 
         engine = get_db_engine()
         conn = get_connection()
@@ -538,7 +538,7 @@ class StoreModel:
                 (
                     order_id,
                     "order_placed",
-                    f"Order {order_number} placed via {'UPI QR (100% Upfront)' if payment_method == 'upi_qr' else 'COD (50% Advance + 50% Delivery)'}. Simulated notification logged.",
+                    f"Order {order_number} placed via {'UPI QR (100% Upfront)' if payment_method == 'upi_qr' else 'COD (Full payment on delivery)'}. Simulated notification logged.",
                 ),
             )
 
@@ -661,6 +661,153 @@ class StoreModel:
         return orders
 
     # ------------------------------------------------------------------
+    # Wishlist and contact inquiries
+    # ------------------------------------------------------------------
+    @staticmethod
+    def get_customer_wishlist(customer_id):
+        return query_all(
+            """SELECT p.*, c.name AS category_name FROM wishlists w
+               JOIN products p ON p.id = w.product_id
+               JOIN categories c ON c.id = p.category_id
+               WHERE w.customer_id = %s ORDER BY w.id DESC""",
+            (customer_id,),
+        )
+
+    @staticmethod
+    def toggle_wishlist(customer_id, product_id):
+        if not query_one("SELECT id FROM products WHERE id = %s", (product_id,)):
+            return False, "Product not found.", False
+        existing = query_one(
+            "SELECT id FROM wishlists WHERE customer_id = %s AND product_id = %s",
+            (customer_id, product_id),
+        )
+        if existing:
+            execute_query("DELETE FROM wishlists WHERE id = %s", (existing["id"],))
+            return True, "Removed from your wishlist.", False
+        execute_query(
+            "INSERT INTO wishlists (customer_id, product_id) VALUES (%s, %s)",
+            (customer_id, product_id),
+        )
+        return True, "Added to your wishlist.", True
+
+    @staticmethod
+    def create_contact_message(name, email, phone, topic, message):
+        return execute_query(
+            """INSERT INTO contact_messages (name, email, phone, topic, message)
+               VALUES (%s, %s, %s, %s, %s)""",
+            (name, email, phone or None, topic, message),
+        )
+
+    @staticmethod
+    def get_contact_messages():
+        return query_all("SELECT * FROM contact_messages ORDER BY id DESC")
+
+    @staticmethod
+    def update_contact_message_status(message_id, status):
+        if status not in {"New", "Read", "Resolved"}:
+            return False, "Invalid message status."
+        if not query_one("SELECT id FROM contact_messages WHERE id = %s", (message_id,)):
+            return False, "Message not found."
+        execute_query("UPDATE contact_messages SET status = %s WHERE id = %s", (status, message_id))
+        return True, "Message status updated."
+
+    @staticmethod
+    def delete_contact_message(message_id):
+        execute_query("DELETE FROM contact_messages WHERE id = %s", (message_id,))
+
+    # ------------------------------------------------------------------
+    # Customer Product Reviews
+    # ------------------------------------------------------------------
+    @staticmethod
+    def get_product_reviews(product_id):
+        return query_all(
+            """SELECT r.id, r.rating, r.review_text, r.created_at, c.full_name
+               FROM product_reviews r
+               JOIN customers c ON c.id = r.customer_id
+               WHERE r.product_id = %s AND r.status = %s
+               ORDER BY r.created_at DESC, r.id DESC""",
+            (product_id, "approved"),
+        )
+
+    @staticmethod
+    def get_reviewable_orders(customer_id, product_id):
+        return query_all(
+            """SELECT DISTINCT o.id, o.order_number, o.created_at
+               FROM orders o
+               JOIN order_items oi ON oi.order_id = o.id
+               LEFT JOIN product_reviews r
+                 ON r.order_id = o.id AND r.product_id = oi.product_id
+               WHERE o.customer_id = %s
+                 AND oi.product_id = %s
+                 AND LOWER(o.order_status) = %s
+                 AND r.id IS NULL
+               ORDER BY o.id DESC""",
+            (customer_id, product_id, "delivered"),
+        )
+
+    @staticmethod
+    def create_product_review(customer_id, order_id, product_id, rating, review_text):
+        if rating not in range(1, 6):
+            return False, "Please select a rating from 1 to 5 stars."
+        review_text = (review_text or "").strip()
+        if len(review_text) < 5:
+            return False, "Please write at least 5 characters in your review."
+        if len(review_text) > 2000:
+            return False, "Your review must be 2,000 characters or fewer."
+
+        eligible = query_one(
+            """SELECT o.id
+               FROM orders o
+               JOIN order_items oi ON oi.order_id = o.id
+               WHERE o.id = %s AND o.customer_id = %s
+                 AND oi.product_id = %s AND LOWER(o.order_status) = %s""",
+            (order_id, customer_id, product_id, "delivered"),
+        )
+        if not eligible:
+            return False, "You can review this product only after your order is delivered."
+
+        already_reviewed = query_one(
+            "SELECT id FROM product_reviews WHERE order_id = %s AND product_id = %s",
+            (order_id, product_id),
+        )
+        if already_reviewed:
+            return False, "You have already submitted a review for this product in that order."
+
+        try:
+            execute_query(
+                """INSERT INTO product_reviews
+                   (customer_id, order_id, product_id, rating, review_text, status)
+                   VALUES (%s, %s, %s, %s, %s, %s)""",
+                (customer_id, order_id, product_id, rating, review_text, "pending"),
+            )
+        except Exception:
+            return False, "Your review could not be submitted. It may already have been submitted."
+        return True, "Thank you! Your review was submitted and is waiting for admin approval."
+
+    @staticmethod
+    def get_all_reviews_admin():
+        return query_all(
+            """SELECT r.*, c.full_name, c.email, p.name AS product_name,
+                      o.order_number
+               FROM product_reviews r
+               JOIN customers c ON c.id = r.customer_id
+               JOIN products p ON p.id = r.product_id
+               JOIN orders o ON o.id = r.order_id
+               ORDER BY CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END,
+                        r.created_at DESC, r.id DESC"""
+        )
+
+    @staticmethod
+    def update_review_status(review_id, status):
+        if status not in {"approved", "rejected"}:
+            return False, "Invalid review status."
+        review = query_one("SELECT id FROM product_reviews WHERE id = %s", (review_id,))
+        if not review:
+            return False, "Review not found."
+        execute_query("UPDATE product_reviews SET status = %s WHERE id = %s", (status, review_id))
+        return True, f"Review {status}."
+
+    # ------------------------------------------------------------------
     # Admin Dashboard, Payment Verification & Transport Gating
     # ------------------------------------------------------------------
     @staticmethod
@@ -758,7 +905,7 @@ class StoreModel:
 
     @staticmethod
     def verify_cod_advance(order_id):
-        """Step 1 for 50% Advance COD: verify advance UTR -> advancePaid=True, payment_status='cod_pending'."""
+        """Legacy COD advance verification; no longer used."""
         order = query_one("SELECT * FROM orders WHERE id = %s", (order_id,))
         if not order:
             return False, "Order not found."
@@ -779,23 +926,21 @@ class StoreModel:
 
     @staticmethod
     def confirm_cod_collected(order_id):
-        """Step 3 for 50% Advance COD: after delivery, confirm remaining 50% collected -> payment_status='paid'."""
+        """Confirm the full COD amount collected after delivery."""
         order = query_one("SELECT * FROM orders WHERE id = %s", (order_id,))
         if not order:
             return False, "Order not found."
         if order["payment_method"] != "cod":
             return False, "Order is not a COD order."
-        if not bool(order.get("advance_paid")):
-            return False, "50% advance must be verified first."
         if order.get("order_status") != "delivered":
-            return False, "Order must be marked 'delivered' before confirming remaining 50% COD collection."
+            return False, "Order must be marked as delivered before confirming COD collection."
         execute_query("UPDATE orders SET payment_status = %s WHERE id = %s", ("paid", order_id))
         StoreModel._log_order_event(
             order_id,
             "cod_collected",
-            "Admin confirmed remaining 50% COD collected on delivery. Payment marked as paid; invoice unlocked.",
+            "Admin confirmed full COD payment collected on delivery. Invoice unlocked.",
         )
-        return True, "Remaining 50% COD collection confirmed! Payment is now paid and invoice is unlocked."
+        return True, "Full COD payment confirmed! Payment is now paid and invoice is unlocked."
 
     @staticmethod
     def confirm_refund(order_id):

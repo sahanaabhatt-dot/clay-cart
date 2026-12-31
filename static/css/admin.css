@@ -616,3 +616,87 @@
     font-size: 0.82rem;
   }
 }
+
+
+/* Small-screen admin table and navigation refinements */
+.admin-main,
+.admin-card,
+.table-responsive {
+  min-width: 0;
+}
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.data-table {
+  min-width: 680px;
+}
+.data-table td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.admin-nav-link {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .admin-sidebar.open .admin-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .admin-sidebar.open .admin-nav-link {
+    min-height: 42px;
+    padding: 9px 10px;
+    gap: 7px;
+    font-size: 0.78rem;
+  }
+  .admin-sidebar.open .admin-nav-link svg {
+    width: 16px;
+    height: 16px;
+  }
+  .admin-topbar {
+    align-items: flex-start;
+  }
+  .admin-topbar h1 {
+    overflow-wrap: anywhere;
+  }
+  .admin-card-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .data-table th,
+  .data-table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .admin-sidebar.open .admin-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Responsive admin safeguards */
+.admin-main { min-width: 0; }
+.admin-card, .admin-topbar { min-width: 0; }
+.table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table { min-width: 680px; }
+@media (max-width: 760px) {
+  .admin-main { padding: 18px 14px; }
+  .admin-topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .admin-card-header { align-items: stretch; flex-direction: column; gap: 12px; }
+  .admin-search-bar { width: 100%; }
+  .admin-profile-card { margin-top: 16px; }
+}
+
+.admin-logout-form { margin:0; }
+.admin-logout-form .admin-nav-link { width:100%; border:0; background:transparent; text-align:left; cursor:pointer; font:inherit; }

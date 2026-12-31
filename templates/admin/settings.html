@@ -1,4 +1,4 @@
-{% extends "admin/admin_base.html" %}
+﻿{% extends "admin/admin_base.html" %}
 {% block title %}Payment Settings — CLAY CART Admin{% endblock %}
 
 {% block content %}
@@ -6,7 +6,7 @@
   <div>
     <h1>Store Payment Settings</h1>
     <p style="color: var(--color-dark-muted); font-size: 0.92rem;">
-      Configure merchant UPI QR details, 50% Advance COD availability, currency, and billing rates.
+      Configure merchant UPI QR details, Cash on Delivery availability, currency, and billing rates.
     </p>
   </div>
 </div>
@@ -28,6 +28,7 @@
   {% endif %}
 
   <form action="{{ url_for('admin.settings') }}" method="post" style="display: flex; flex-direction: column; gap: 18px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div style="display: flex; gap: 24px; flex-wrap: wrap;">
       <label style="display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer;">
         <input type="checkbox" name="upi_enabled" {% if settings.upi_enabled %}checked{% endif %} style="width: 18px; height: 18px;" />
@@ -35,7 +36,7 @@
       </label>
       <label style="display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer;">
         <input type="checkbox" name="cod_enabled" {% if settings.cod_enabled %}checked{% endif %} style="width: 18px; height: 18px;" />
-        Enable Cash on Delivery (50% Advance + 50% Delivery)
+        Enable Cash on Delivery (Full payment on delivery)
       </label>
     </div>
 

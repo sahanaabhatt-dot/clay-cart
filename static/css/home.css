@@ -1231,3 +1231,50 @@ a.hp-contact-card:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Alignment fix: center contact icons vertically against their text. */
+.hp-contact-card { align-items: center; min-width: 0; box-sizing: border-box; }
+.hp-contact-icon { display: grid; place-items: center; flex: 0 0 40px; }
+.hp-contact-card > div { min-width: 0; }
+.hp-contact-card strong, .hp-contact-card span { overflow-wrap: anywhere; }
+
+/* Contact cards: icons above centred text */
+.hp-contact-card {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.hp-contact-card > .hp-contact-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.hp-contact-card > div {
+  width: 100%;
+  text-align: center;
+}
+
+/* Contact cards: icons above centred text */
+.hp-contact-card {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.hp-contact-card > .hp-contact-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.hp-contact-card > div {
+  width: 100%;
+  text-align: center;
+}

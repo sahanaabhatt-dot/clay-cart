@@ -115,7 +115,9 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
               Add to Cart
             </button>
+            <button type="button" class="wishlist-action-btn js-wishlist-toggle" data-product-id="{{ product.id }}" aria-label="Save {{ product.name }} to wishlist" title="Save to wishlist">♡</button>
             <form method="post" action="{{ url_for('customer.buy_now', product_id=product.id) }}" style="flex:1 1 130px; display:flex;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <input type="hidden" name="quantity" id="buyNowQty" value="1">
               <button type="submit" class="btn btn-primary btn-lg btn-block">Buy Now</button>
             </form>
@@ -231,6 +233,74 @@
         </ul>
       </div>
     </div>
+
+    <!-- Customer Reviews -->
+    <section class="pd-reviews-section" style="margin-top: 64px;" aria-labelledby="productReviewsHeading">
+      <div class="section-header" style="margin-bottom: 24px;">
+        <span class="section-eyebrow">Customer Feedback</span>
+        <h2 class="section-title" id="productReviewsHeading">Customer Reviews</h2>
+        {% if review_count %}
+          <p style="color: var(--color-dark-muted); margin-top: 8px;">{{ average_rating }} out of 5 stars · {{ review_count }} approved review{{ '' if review_count == 1 else 's' }}</p>
+        {% else %}
+          <p style="color: var(--color-dark-muted); margin-top: 8px;">No approved reviews yet. Be the first to share your experience after delivery.</p>
+        {% endif %}
+      </div>
+
+      {% if reviews %}
+        <div style="display:grid;gap:16px;margin-bottom:28px;">
+          {% for review in reviews %}
+            <article class="pd-review-card">
+              <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+                <strong>{{ review.full_name }}</strong>
+                <span style="color:#b7791f;letter-spacing:2px;" aria-label="{{ review.rating }} out of 5 stars">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+              </div>
+              <p style="margin:12px 0 6px;line-height:1.7;">{{ review.review_text }}</p>
+              <small style="color:var(--color-dark-muted);">{{ review.created_at }}</small>
+            </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if session.get('customer_id') %}
+        {% if reviewable_orders %}
+          <div class="pd-review-form-card">
+            <h3 style="margin:0 0 8px;">Write a review</h3>
+            <p style="color:var(--color-dark-muted);margin-bottom:18px;">You can review this product because it has been delivered to you. Your review will appear after admin approval.</p>
+            <form method="post" action="{{ url_for('customer.submit_product_review', product_id=product.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div class="form-group">
+                <label for="reviewOrder">Delivered order</label>
+                <select class="form-control" id="reviewOrder" name="order_id" required>
+                  {% for order in reviewable_orders %}
+                    <option value="{{ order.id }}">{{ order.order_number or ('Order #' ~ order.id) }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reviewRating">Your rating</label>
+                <select class="form-control" id="reviewRating" name="rating" required>
+                  <option value="">Select stars</option>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Very good</option>
+                  <option value="3">3 - Good</option>
+                  <option value="2">2 - Fair</option>
+                  <option value="1">1 - Poor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reviewText">Your review</label>
+                <textarea class="form-control" id="reviewText" name="review_text" rows="4" minlength="5" maxlength="2000" placeholder="Tell us about the product..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit Review</button>
+            </form>
+          </div>
+        {% else %}
+          <p style="color:var(--color-dark-muted);">You can submit a review after this product has been delivered in one of your orders.</p>
+        {% endif %}
+      {% else %}
+        <p><a href="{{ url_for('customer.login', next=url_for('customer.product_detail', product_id=product.id)) }}">Sign in</a> to review this product after delivery.</p>
+      {% endif %}
+    </section>
 
     <!-- Related Products -->
     {% if related_products %}

@@ -2513,3 +2513,116 @@ html { scroll-behavior: smooth; }
 }
 
 
+
+
+/* Customer reviews: responsive cards and form */
+.pd-reviews-section {
+  width: 100%;
+  min-width: 0;
+}
+.pd-review-card,
+.pd-review-form-card {
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+}
+.pd-review-card p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pd-review-form-card {
+  padding: 24px;
+  max-width: 720px;
+}
+.pd-review-form-card .form-control {
+  width: 100%;
+  max-width: 100%;
+}
+.pd-review-form-card textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.pd-review-card [aria-label$="stars"] {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .pd-reviews-section {
+    margin-top: 42px !important;
+  }
+  .pd-review-card,
+  .pd-review-form-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .pd-review-form-card .btn {
+    width: 100%;
+    white-space: normal;
+  }
+  .pd-reviews-section .section-header {
+    text-align: left;
+    margin-bottom: 20px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .pd-review-card,
+  .pd-review-form-card {
+    padding: 14px;
+  }
+}
+
+
+/* Responsive safeguards */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, video, iframe { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+.table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 768px) {
+  .container { width: min(100% - 28px, var(--container-width, 1200px)); }
+  .form-grid-2 { grid-template-columns: 1fr !important; }
+  .page-banner h1 { overflow-wrap: anywhere; }
+  .card-box { padding: 18px !important; }
+  .product-actions { flex-wrap: wrap; }
+  .product-actions > * { min-width: 0; }
+  .site-footer .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .site-footer .footer-grid { grid-template-columns: 1fr; }
+  .btn-lg { width: 100%; justify-content: center; }
+  .track-steps { grid-template-columns: 1fr 1fr; }
+}
+
+.product-card { position:relative; }
+.wishlist-heart-btn { position:absolute; z-index:3; top:12px; right:12px; width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--color-border); border-radius:50%; background:rgba(255,255,255,.94); color:var(--color-primary); font-size:1.45rem; line-height:1; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.10); transition:transform .2s ease, background .2s ease; }
+.wishlist-heart-btn:hover { transform:scale(1.08); }
+.wishlist-heart-btn.saved { background:var(--color-primary); color:#fff; }
+.product-image-wrap { position:relative; }
+
+.wishlist-action-btn { border:1px solid var(--color-border); border-radius:999px; background:var(--color-bg); color:var(--color-primary); padding:10px 14px; font-size:1.35rem; line-height:1; cursor:pointer; }
+
+.account-menu-logout { margin:0; }
+.account-menu-logout .account-menu-danger { width:100%; border:0; background:transparent; text-align:left; cursor:pointer; font:inherit; display:flex; align-items:center; gap:10px; }
+
+
+/* Alignment fix: keep footer promise icons and text fully inside each grid cell. */
+.footer-promise-bar {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+.footer-promise-item { min-width: 0; align-items: center; }
+.footer-promise-icon { display: grid; place-items: center; flex: 0 0 42px; box-sizing: border-box; }
+.footer-promise-item > div { min-width: 0; }
+.footer-promise-item strong, .footer-promise-item span { overflow-wrap: anywhere; }
+@media (max-width: 1024px) { .footer-promise-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .footer-promise-bar { grid-template-columns: minmax(0, 1fr); } }

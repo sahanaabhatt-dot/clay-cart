@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — CLAY CART{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a>
+      <span>/</span>
+      <span>Wishlist</span>
+    </div>
+    <h1>Saved Pottery Wishlist</h1>
+    <p class="page-banner-sub">Keep track of handcrafted terracotta pieces you love.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if items %}
+    <div class="products-grid">
+      {% for product in items %}
+      <article class="product-card" data-wishlist-card="{{ product.id }}">
+        <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="product-image-wrap">
+          <img src="{{ product.image_url|media_url }}{% if not (product.image_url|string).startswith(('https://', 'http://')) %}?v=6{% endif %}" alt="{{ product.name }}" loading="lazy" />
+          <span class="product-cat-pill">{{ product.category_name }}</span>
+        </a>
+        <button type="button" class="wishlist-heart-btn saved js-wishlist-toggle" data-product-id="{{ product.id }}" aria-label="Remove {{ product.name }} from wishlist" title="Remove from wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <div class="product-body">
+          <span class="product-clay-label">{{ product.clay_type or 'Natural Terracotta' }}</span>
+          <a href="{{ url_for('customer.product_detail', product_id=product.id) }}" class="product-title">{{ product.name }}</a>
+          <div class="product-meta-row">
+            <span class="product-price">{{ product.price|inr_auto }}</span>
+            {% if product.stock_quantity > 0 %}
+              <span class="stock-badge stock-in"><span class="stock-dot"></span>In Stock</span>
+            {% else %}
+              <span class="stock-badge stock-out"><span class="stock-dot"></span>Out of Stock</span>
+            {% endif %}
+          </div>
+          <div class="product-actions">
+            <button type="button" class="btn btn-secondary btn-sm js-add-to-cart" data-product-id="{{ product.id }}" {% if product.stock_quantity <= 0 %}disabled{% endif %}>Add to Cart</button>
+            <form method="post" action="{{ url_for('customer.buy_now', product_id=product.id) }}" style="display:contents;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              
+<button type="submit" class="btn btn-primary btn-sm" {% if product.stock_quantity <= 0 %}disabled{% endif %}>Buy Now</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div style="width:74px;height:74px;margin:0 auto 16px;border-radius:50%;background:var(--color-primary-light);color:var(--color-primary);display:grid;place-items:center;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <h3>Your wishlist is empty</h3>
+      <p>Tap the heart icon on any clay creation to save it here for later.</p>
+      <a href="{{ url_for('customer.shop') }}" class="btn btn-primary">Browse Pottery</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
   initProductTabs();
   initProductLightbox();
   initContactInquiryForm();
+  initWishlistButtons();
 });
 
 /* ================================================================
@@ -307,7 +308,7 @@ function initAddToCartButtons() {
 
       fetch('/api/cart/add', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name=csrf-token]') || {}).content || '' },
         body: JSON.stringify({ product_id: productId, quantity: quantity })
       })
       .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
@@ -384,7 +385,7 @@ function updateCartItem(productId, quantity, row) {
   row.classList.add('is-updating');
   fetch('/api/cart/update', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name=csrf-token]') || {}).content || '' },
     body: JSON.stringify({ product_id: productId, quantity: quantity })
   })
   .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
@@ -415,7 +416,7 @@ function removeCartItem(productId, row) {
   row.style.opacity = '0.45';
   fetch('/api/cart/remove', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name=csrf-token]') || {}).content || '' },
     body: JSON.stringify({ product_id: productId })
   })
   .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
@@ -581,39 +582,29 @@ function initPasswordStrength() {
    ================================================================ */
 function initContactInquiryForm() {
   var form = document.getElementById('contactInquiryForm');
-  if (!form) { return; }
-
+  if (!form) return;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var name    = (form.querySelector('[name="cname"]').value || '').trim();
-    var email   = (form.querySelector('[name="cemail"]').value || '').trim();
-    var topic   = (form.querySelector('[name="ctopic"]').value || '').trim();
-    var message = (form.querySelector('[name="cmessage"]').value || '').trim();
-    var errBox  = document.getElementById('contactFormError');
-    var okBox   = document.getElementById('contactFormSuccess');
-
-    if (errBox) { errBox.style.display = 'none'; }
-    if (okBox)  { okBox.style.display  = 'none'; }
-
-    if (!name || !email || !message) {
-      if (errBox) {
-        errBox.textContent = 'Please fill in your name, email address, and message.';
-        errBox.style.display = 'flex';
-      }
-      return;
-    }
-
-    var subject = encodeURIComponent('[Clay Cart] ' + (topic || 'Inquiry') + ' from ' + name);
-    var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
-    var mailHref = 'mailto:namaste@claycart.in?subject=' + subject + '&body=' + body;
-
-    if (okBox) {
-      okBox.innerHTML = '<span>Thank you, <strong>' + name.replace(/[<>&"]/g, '') + '</strong>! Your message is ready to send. ' +
-        '<a href="' + mailHref + '" style="text-decoration:underline;font-weight:700;color:inherit;">Open in your email app →</a></span>';
-      okBox.style.display = 'flex';
-    }
-    showToast('Inquiry prepared — ready to email our workshop!', 'success');
-    form.reset();
+    var errBox = document.getElementById('contactFormError');
+    var okBox = document.getElementById('contactFormSuccess');
+    if (errBox) errBox.style.display = 'none';
+    if (okBox) okBox.style.display = 'none';
+    var payload = {
+      cname: (form.querySelector('[name="cname"]').value || '').trim(),
+      cemail: (form.querySelector('[name="cemail"]').value || '').trim(),
+      ctopic: (form.querySelector('[name="ctopic"]').value || '').trim(),
+      cmessage: (form.querySelector('[name="cmessage"]').value || '').trim()
+    };
+    var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    fetch('/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify(payload) })
+      .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (result) {
+        if (!result.ok || !result.data.success) throw new Error(result.data.message || 'Unable to send message.');
+        if (okBox) { okBox.textContent = result.data.message; okBox.style.display = 'flex'; }
+        showToast('Message sent successfully.', 'success');
+        form.reset();
+      })
+      .catch(function (err) { if (errBox) { errBox.textContent = err.message || 'Please try again.'; errBox.style.display = 'flex'; } });
   });
 }
 
@@ -689,4 +680,23 @@ function initFormValidations() {
       });
     }
   }
+}
+
+
+function initWishlistButtons() {
+  document.querySelectorAll('.js-wishlist-toggle').forEach(function (button) {
+    button.addEventListener('click', function (event) {
+      event.preventDefault(); event.stopPropagation();
+      var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+      fetch('/api/wishlist/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify({ product_id: Number(button.dataset.productId) }) })
+        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+        .then(function (result) {
+          if (!result.ok || !result.data.success) throw new Error(result.data.message || 'Unable to update wishlist.');
+          var card = button.closest('[data-wishlist-card]');
+          if (card && !result.data.saved) card.remove();
+          button.classList.toggle('saved', !!result.data.saved);
+          showToast(result.data.message, 'success');
+        }).catch(function (err) { showToast(err.message || 'Please sign in to use your wishlist.', 'error'); });
+    });
+  });
 }

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Checkout — CLAY CART{% endblock %}
 
 {% block extra_css %}
@@ -88,6 +88,7 @@
     <div class="alert alert-error" id="checkoutClientError" style="display:none;"></div>
 
     <form action="{{ url_for('customer.checkout') }}" method="post" id="checkoutForm">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <input type="hidden" name="payment_method" id="paymentMethodField" value="{{ 'upi_qr' if upi_ready else 'cod' }}" />
 
       <div class="co-wrap">
@@ -189,7 +190,7 @@
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>
                 </span>
                 <div class="pay-method-label">
-                  <strong>UPI QR Payment (100% Upfront)</strong>
+                  <strong>UPI QR Payment</strong>
                   <span>{% if upi_ready %}Scan &amp; pay exact total, then submit UTR{% else %}Currently unavailable{% endif %}</span>
                 </div>
               </label>
@@ -201,8 +202,8 @@
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
                 </span>
                 <div class="pay-method-label">
-                  <strong>Cash on Delivery (50% Advance + 50% on Delivery)</strong>
-                  <span>Pay ₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }} advance now</span>
+                  <strong>Cash on Delivery</strong>
+                  <span>Pay ₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }} advance now</span>
                 </div>
               </label>
               {% endif %}
@@ -243,17 +244,11 @@
               </span>
               <div style="flex:1;">
                 <strong style="font-size:1rem;display:block;margin-bottom:6px;color:var(--color-dark);">
-                  Cash on Delivery — 50% Advance + 50% on Delivery
+                  Cash on Delivery ? Pay on Delivery
                 </strong>
-                <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:0.88rem;margin-bottom:8px;">
-                  <span>50% Advance Now: <strong>₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }}</strong></span>
-                  <span>Remaining 50% on Delivery: <strong>₹{{ "{:,.2f}".format(totals.remaining_amount_minor / 100) }}</strong></span>
+                <div style="font-size:0.88rem;margin-bottom:8px;">
+                  Pay the full amount of <strong>?{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}</strong> when your order is delivered.
                 </div>
-                <ol style="font-size:0.84rem;color:var(--color-dark-muted);line-height:1.55;margin:0;padding-left:18px;">
-                  <li>Pay 50% advance now to confirm the order.</li>
-                  <li>Order is manufactured and sent by transport once the 50% advance is verified.</li>
-                  <li>Remaining 50% is paid after delivery.</li>
-                </ol>
               </div>
             </div>
             {% endif %}
@@ -268,7 +263,7 @@
                 {% if upi_ready %}
                   Place Order (UPI QR) — ₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}
                 {% else %}
-                  Place Order (COD 50% Adv) — ₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }} Now
+                  Place Order (COD) — ₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }} Now
                 {% endif %}
               </span>
             </button>
@@ -367,7 +362,7 @@
           </div>
 
           <a href="{{ url_for('customer.cart') }}" class="btn btn-secondary btn-block"
-             style="margin-top:16px;">← Back to Cart</a>
+             style="margin-top:16px;">← Back to Cart</a>
         </aside>
 
       </div>
@@ -394,7 +389,7 @@
 <script>
 var currentMethod = '{{ "upi_qr" if upi_ready else "cod" }}';
 var grandTotalFormatted = '₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}';
-var advanceFormatted = '₹{{ "{:,.2f}".format(totals.advance_amount_minor / 100) }}';
+var advanceFormatted = '₹{{ "{:,.2f}".format(totals.grand_total_minor / 100) }}';
 
 function selectMethod(method) {
   currentMethod = method;
@@ -412,7 +407,7 @@ function selectMethod(method) {
   document.getElementById('payBtnLabel').textContent =
     method === 'upi_qr'
       ? ('Place Order (UPI QR) — ' + grandTotalFormatted)
-      : ('Place Order (COD 50% Adv) — ' + advanceFormatted + ' Now');
+      : ('Place Order (COD) — ' + advanceFormatted + ' Pay on Delivery');
 }
 
 function copyCheckoutUpi() {
@@ -485,3 +480,4 @@ if (addrSel) {
 }
 </script>
 {% endblock %}
+

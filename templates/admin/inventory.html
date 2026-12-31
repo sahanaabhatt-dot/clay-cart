@@ -45,6 +45,7 @@
           </td>
           <td>
             <form action="{{ url_for('admin.update_inventory', product_id=p.id) }}" method="post" style="display: flex; gap: 8px; align-items: center;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <input type="number" name="stock_quantity" min="0" value="{{ p.stock_quantity }}" class="form-control" style="width: 96px; padding: 6px 10px;" required />
               <button type="submit" class="btn btn-primary btn-sm">Update</button>
             </form>

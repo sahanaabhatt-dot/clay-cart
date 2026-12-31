@@ -25,7 +25,7 @@ def generate_invoice_pdf(order: dict, order_items: list, settings: dict) -> byte
     lines.append((50, y, f"Invoice / Order No: {order_number}", False, 10))
     lines.append((360, y, f"Date: {str(order.get('created_at') or '')[:19]}", False, 10))
     y -= 15
-    lines.append((50, y, f"Payment Method: {'UPI QR (100%)' if order.get('payment_method') == 'upi_qr' else 'COD (50% Advance + 50% Delivery)'}", False, 10))
+    lines.append((50, y, f"Payment Method: {'UPI QR Payment' if order.get('payment_method') == 'upi_qr' else 'Cash on Delivery'}", False, 10))
     lines.append((360, y, f"Payment Status: {str(order.get('payment_status') or '').upper()}", True, 10))
     y -= 15
     if order.get("customer_utr"):

@@ -296,6 +296,8 @@ def init_database():
                 conn.execute(stmt)
             conn.commit()
         _ensure_payment_schema(conn, engine)
+        _ensure_review_schema(conn, engine)
+        _ensure_storefront_schema(conn, engine)
     finally:
         conn.close()
 
@@ -344,6 +346,42 @@ def _ensure_payment_schema(conn, engine):
                 if col not in existing_item_cols:
                     cur.execute(f"ALTER TABLE order_items ADD COLUMN {col} {mysql_type}")
         conn.commit()
+
+
+def _ensure_review_schema(conn, engine):
+    """Create the product review table on existing and new databases."""
+    if engine == "sqlite":
+        conn.execute("""CREATE TABLE IF NOT EXISTS product_reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL,
+            order_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            review_text TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(order_id, product_id),
+            FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+            FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+            FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+        )""")
+    else:
+        with conn.cursor() as cur:
+            cur.execute("""CREATE TABLE IF NOT EXISTS product_reviews (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                customer_id INT NOT NULL,
+                order_id INT NOT NULL,
+                product_id INT NOT NULL,
+                rating TINYINT NOT NULL,
+                review_text TEXT NOT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'pending',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_review_order_product (order_id, product_id),
+                CONSTRAINT fk_product_reviews_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+                CONSTRAINT fk_product_reviews_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+                CONSTRAINT fk_product_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""")
+    conn.commit()
 
 
 def _seed_initial_data():
@@ -428,3 +466,41 @@ def _ensure_category_catalogue():
                 "INSERT INTO inventory (product_id, available_stock, low_stock_threshold) VALUES (%s, %s, %s)",
                 (product_id, stock, 5),
             )
+
+
+def _ensure_storefront_schema(conn, engine):
+    """Create persistent customer wishlist and contact-inquiry tables."""
+    if engine == "sqlite":
+        conn.execute("""CREATE TABLE IF NOT EXISTS wishlists (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(customer_id, product_id),
+            FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+            FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS contact_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NULL,
+            topic TEXT NOT NULL, message TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'New',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )""")
+    else:
+        with conn.cursor() as cur:
+            cur.execute("""CREATE TABLE IF NOT EXISTS wishlists (
+                id INT AUTO_INCREMENT PRIMARY KEY, customer_id INT NOT NULL,
+                product_id INT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_wishlist_customer_product (customer_id, product_id),
+                CONSTRAINT fk_wishlist_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+                CONSTRAINT fk_wishlist_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""")
+            cur.execute("""CREATE TABLE IF NOT EXISTS contact_messages (
+                id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL,
+                email VARCHAR(190) NOT NULL, phone VARCHAR(30) NULL,
+                topic VARCHAR(120) NOT NULL, message TEXT NOT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'New',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""")
+    conn.commit()

@@ -143,6 +143,7 @@
                 View Details
               </span>
             </a>
+            <button type="button" class="wishlist-heart-btn js-wishlist-toggle" data-product-id="{{ product.id }}" aria-label="Save {{ product.name }} to wishlist" title="Save to wishlist">♡</button>
             <div class="product-body">
               <span class="product-clay-label">{{ product.clay_type or 'Natural Terracotta' }}</span>
               <a href="{{ url_for('customer.product_detail', product_id=product.id) }}"
@@ -171,6 +172,7 @@
                 <form method="post"
                   action="{{ url_for('customer.buy_now', product_id=product.id) }}"
                   style="display:contents;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn btn-primary btn-sm"
                     {% if product.stock_quantity <= 0 %}disabled{% endif %}>
                     Buy Now

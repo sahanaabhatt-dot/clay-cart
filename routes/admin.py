@@ -1,4 +1,4 @@
-import os
+﻿import os
 import secrets
 from functools import wraps
 from flask import Blueprint, Response, render_template, request, redirect, url_for, session, flash
@@ -106,7 +106,7 @@ def login():
     return render_template("admin/login.html", error=None, username="")
 
 
-@admin_bp.route("/logout")
+@admin_bp.route("/logout", methods=["POST"])
 def logout():
     session.pop("admin_id", None)
     session.pop("admin_username", None)
@@ -386,6 +386,22 @@ def orders():
     )
 
 
+@admin_bp.route("/reviews")
+@admin_required
+def reviews():
+    all_reviews = StoreModel.get_all_reviews_admin()
+    return render_template("admin/reviews.html", reviews=all_reviews)
+
+
+@admin_bp.route("/reviews/<int:review_id>/status", methods=["POST"])
+@admin_required
+def update_review_status(review_id):
+    status = request.form.get("status", "")
+    ok, message = StoreModel.update_review_status(review_id, status)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.reviews"))
+
+
 @admin_bp.route("/orders/update/<int:order_id>", methods=["POST"])
 @admin_required
 def update_order_status(order_id):
@@ -411,12 +427,6 @@ def reject_upi_payment(order_id):
     return redirect(url_for("admin.orders"))
 
 
-@admin_bp.route("/orders/verify-cod-advance/<int:order_id>", methods=["POST"])
-@admin_required
-def verify_cod_advance(order_id):
-    ok, message = StoreModel.verify_cod_advance(order_id)
-    flash(message, "success" if ok else "error")
-    return redirect(url_for("admin.orders"))
 
 
 @admin_bp.route("/orders/confirm-cod-collected/<int:order_id>", methods=["POST"])
@@ -453,3 +463,25 @@ def download_invoice(order_id):
         mimetype="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="MMS-Invoice-{order_number}.pdf"'},
     )
+
+
+@admin_bp.route("/messages")
+@admin_required
+def messages():
+    return render_template("admin/messages.html", messages=StoreModel.get_contact_messages())
+
+
+@admin_bp.route("/messages/<int:message_id>/status", methods=["POST"])
+@admin_required
+def update_message_status(message_id):
+    ok, message = StoreModel.update_contact_message_status(message_id, request.form.get("status", ""))
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("admin.messages"))
+
+
+@admin_bp.route("/messages/<int:message_id>/delete", methods=["POST"])
+@admin_required
+def delete_message(message_id):
+    StoreModel.delete_contact_message(message_id)
+    flash("Message deleted.", "success")
+    return redirect(url_for("admin.messages"))
