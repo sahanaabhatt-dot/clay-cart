@@ -71,7 +71,7 @@ PRODUCTS = [
      "Natural Red Terracotta", 449, 20, "products/prod-traditional-water-pot.jpg", 1),
 
     ("Clay Pots", "Matka",
-     "Wide-bodied earthen matka for storing drinking water â€” cools naturally without electricity.",
+     "Wide-bodied earthen matka for storing drinking water — cools naturally without electricity.",
      "Porous Cooling Terracotta", 349, 30, "products/prod-matka.jpg", 0),
 
     ("Clay Pots", "Clay Cooking Pot",
@@ -92,7 +92,7 @@ PRODUCTS = [
      "Porous Cooling Terracotta", 299, 25, "products/prod-trad-clay-bottle.jpg", 1),
 
     ("Clay Water Bottles", "Fridge Water Bottle",
-     "Slim terracotta bottle sized to fit refrigerator door shelves â€” cool and chemical-free.",
+     "Slim terracotta bottle sized to fit refrigerator door shelves — cool and chemical-free.",
      "Fine Kiln-Fired Terracotta", 349, 20, "products/prod-fridge-bottle.jpg", 0),
 
     ("Clay Water Bottles", "Narrow-Neck Clay Bottle",
@@ -104,7 +104,7 @@ PRODUCTS = [
      "Natural Alluvial Clay", 449, 12, "products/prod-terracotta-bottle.jpg", 0),
 
     ("Clay Water Bottles", "Matka Water Bottle",
-     "Compact matka-style bottle for offices and travel â€” keeps water fresh and cool.",
+     "Compact matka-style bottle for offices and travel — keeps water fresh and cool.",
      "Porous Cooling Terracotta", 279, 35, "products/prod-matka-bottle.jpg", 0),
 
     # â”€â”€ Kitchenware â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -134,7 +134,7 @@ PRODUCTS = [
      "Burnished Red Terracotta", 549, 15, "products/prod-showpiece.jpg", 1),
 
     ("Home Decor", "Terracotta Wall Hanging",
-     "Handmade clay wall panel with traditional motifs â€” ideal for living rooms and corridors.",
+     "Handmade clay wall panel with traditional motifs — ideal for living rooms and corridors.",
      "Fine Kiln-Fired Terracotta", 899, 8, "products/prod-wall-hanging.jpg", 1),
 
     ("Home Decor", "Clay Sculpture",
@@ -142,7 +142,7 @@ PRODUCTS = [
      "Pure Riverbank Clay", 749, 6, "products/prod-clay-sculpture.jpg", 0),
 
     ("Home Decor", "Decorative Urli",
-     "Wide clay urli bowl for floating flowers and candles â€” perfect for entrances and tables.",
+     "Wide clay urli bowl for floating flowers and candles — perfect for entrances and tables.",
      "Burnished Red Terracotta", 649, 10, "products/prod-decorative-urli.jpg", 0),
 
     ("Home Decor", "Handmade Clay Figurine",
@@ -151,11 +151,11 @@ PRODUCTS = [
 
     # â”€â”€ Planters & Garden Pots â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     ("Planters & Garden Pots", "Round Clay Planter",
-     "Breathable round terracotta planter â€” perfect for herbs, succulents and flowering plants.",
+     "Breathable round terracotta planter — perfect for herbs, succulents and flowering plants.",
      "Natural Alluvial Clay", 299, 30, "products/prod-round-planter.jpg", 1),
 
     ("Planters & Garden Pots", "Hanging Clay Pot",
-     "Lightweight hanging clay pot with drainage hole â€” ideal for balconies and verandahs.",
+     "Lightweight hanging clay pot with drainage hole — ideal for balconies and verandahs.",
      "Fine Kiln-Fired Terracotta", 349, 20, "products/prod-hanging-pot.jpg", 0),
 
     ("Planters & Garden Pots", "Terracotta Flower Pot",
@@ -180,7 +180,7 @@ PRODUCTS = [
      "Fine Kiln-Fired Terracotta", 249, 40, "products/prod-diya-set.jpg", 1),
 
     ("Diyas & Lamps", "Terracotta Table Lamp",
-     "Handmade clay table lamp with a warm amber glow â€” ideal for bedrooms and study corners.",
+     "Handmade clay table lamp with a warm amber glow — ideal for bedrooms and study corners.",
      "Natural Alluvial Clay", 899, 8, "products/prod-table-lamp.jpg", 1),
 
     ("Diyas & Lamps", "Clay Oil Lamp",
@@ -197,7 +197,7 @@ PRODUCTS = [
      "Burnished Red Terracotta", 299, 25, "products/prod-clay-plate.jpg", 1),
 
     ("Dinnerware", "Clay Dinner Set",
-     "Complete clay dinner set with plates, bowls and cups â€” eco-friendly dining for four.",
+     "Complete clay dinner set with plates, bowls and cups — eco-friendly dining for four.",
      "Natural Alluvial Clay", 1499, 8, "products/prod-clay-bowl.jpg", 1),
 
     ("Dinnerware", "Clay Mug",
@@ -214,7 +214,7 @@ PRODUCTS = [
 
     # â”€â”€ Pooja Items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     ("Pooja Items", "Clay Ganesh Idol",
-     "Hand-moulded clay Ganesh idol â€” eco-friendly and fully immersible for Ganesh Chaturthi.",
+     "Hand-moulded clay Ganesh idol — eco-friendly and fully immersible for Ganesh Chaturthi.",
      "Fine Kiln-Fired Terracotta", 349, 20, "products/prod-clay-sculpture.jpg", 1),
 
     ("Pooja Items", "Clay Agarbatti Stand",

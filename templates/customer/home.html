@@ -87,7 +87,7 @@
         <div>
           <span class="hp-label">Shop by category</span>
           <h2>Find your kind of <em>clay.</em></h2>
-          <p>Explore thoughtfully curated pottery for cooling, cooking, gifting, dÃ©cor, and daily rituals.</p>
+          <p>Explore thoughtfully curated pottery for cooling, cooking, gifting, décor, and daily rituals.</p>
         </div>
         <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
           View all products
@@ -153,7 +153,7 @@
               <a href="{{ url_for('customer.product_detail', product_id=product.id) }}">{{ product.name }}</a>
             </h3>
             <div class="hp-product-price-row">
-              <strong class="hp-price">â‚¹{{ "{:,.0f}".format(product.price) }}</strong>
+              <strong class="hp-price">₹{{ "{:,.0f}".format(product.price) }}</strong>
               {% if product.stock_quantity > 0 %}
                 <span class="stock-badge stock-in"><span class="hp-dot"></span>In stock</span>
               {% else %}
@@ -272,7 +272,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 5H6l1-5Z"/><path d="M6 7v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7"/><path d="M10 12h4"/></svg>
           </span>
           <h3>Made for living</h3>
-          <p>Cooking, serving, storing and lighting â€” useful pottery for kitchens, homes and rituals.</p>
+          <p>Cooking, serving, storing and lighting — useful pottery for kitchens, homes and rituals.</p>
         </div>
         <div class="hp-value reveal reveal-delay-3">
           <span class="hp-value-icon" aria-hidden="true">
@@ -302,7 +302,7 @@
             cool summer water and traditions passed from one hand to another at Kumbhar Wada.
           </p>
           <p>
-            Led by artisan heritage, Clay Cart connects traditional Indian kumhars directly with modern homes â€”
+            Led by artisan heritage, Clay Cart connects traditional Indian kumhars directly with modern homes —
             preserving timeless wheel-thrown techniques while making everyday clayware easy to discover and order.
           </p>
           <div class="hp-story-stats">
