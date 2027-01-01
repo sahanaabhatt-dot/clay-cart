@@ -1753,9 +1753,14 @@ html { scroll-behavior: smooth; }
   background: rgba(182, 94, 60, 0.22);
   border: 1px solid rgba(228, 180, 140, 0.26);
   color: #E8B892;
-  display: grid;
-  place-items: center;
-  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+}
+.footer-promise-icon svg {
+  display: block;
+  flex-shrink: 0;
 }
 .footer-promise-item strong {
   display: block;
@@ -1763,7 +1768,7 @@ html { scroll-behavior: smooth; }
   color: var(--color-white);
   line-height: 1.25;
 }
-.footer-promise-item span {
+.footer-promise-item > div span {
   display: block;
   font-size: 0.78rem;
   color: rgba(245, 235, 221, 0.72);
@@ -2621,9 +2626,9 @@ input, select, textarea, button { max-width: 100%; }
   box-sizing: border-box;
 }
 .footer-promise-item { min-width: 0; align-items: center; }
-.footer-promise-icon { display: grid; place-items: center; flex: 0 0 42px; box-sizing: border-box; }
+.footer-promise-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 42px; box-sizing: border-box; color: #E8B892; }
 .footer-promise-item > div { min-width: 0; }
-.footer-promise-item strong, .footer-promise-item span { overflow-wrap: anywhere; }
+.footer-promise-item strong, .footer-promise-item > div span { overflow-wrap: anywhere; }
 @media (max-width: 1024px) { .footer-promise-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 768px) { .footer-promise-bar { grid-template-columns: minmax(0, 1fr); } }
 

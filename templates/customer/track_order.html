@@ -3,7 +3,7 @@
 
 {% block extra_css %}
 <style>
-.track-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:24px 0; }
+.track-steps { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin:24px 0; }
 .track-step { text-align:center; padding:14px 10px; border-radius:var(--radius-md); border:1.5px solid var(--color-border); background:var(--color-bg); }
 .track-step.done { border-color:var(--color-success); background:var(--color-success-bg); }
 .track-step.current { border-color:var(--color-primary); background:var(--color-primary-light); }
@@ -63,8 +63,8 @@
           <span style="font-size:0.84rem;color:var(--color-dark-muted);">Placed on {{ order.created_at }} · {{ order.payment_method|payment_method_label }}</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <span class="stock-badge {% if order.order_status == 'Cancelled' %}stock-out{% elif order.order_status in ['Shipped','Delivered','Processing'] %}stock-in{% else %}stock-low{% endif %}">{{ order.order_status }}</span>
-          <span class="stock-badge {% if order.payment_status == 'Paid' %}stock-in{% else %}stock-low{% endif %}">Payment: {{ order.payment_status }}</span>
+          <span class="stock-badge {% if order.order_status == 'Cancelled' %}stock-out{% elif order.order_status in ['Order Confirmed','In Production','Quality Check','Ready to Ship','Out for Delivery','Delivered'] %}stock-in{% else %}stock-low{% endif %}">{{ order.order_status }}</span>
+          <span class="stock-badge {% if order.payment_status == 'Paid' %}stock-in{% elif order.payment_status in ['Failed','Refunded'] %}stock-out{% else %}stock-low{% endif %}">Payment: {{ order.payment_status }}</span>
         </div>
       </div>
 

@@ -27,7 +27,7 @@
           <th>Customer &amp; Date</th>
           <th>Items &amp; Totals</th>
           <th>Payment Status</th>
-          <th>Transport &amp; Invoice</th>
+          <th>Order &amp; Invoice</th>
         </tr>
       </thead>
       <tbody>
@@ -101,7 +101,8 @@
           </td>
           <td style="min-width: 220px;">
             {% set gate_locked = order.payment_method == 'upi_qr' and order.payment_status != 'paid' %}
-            <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="post" class="js-notify-sync" style="display: flex; gap: 6px; align-items: center; margin-bottom: 8px;">
+            <div style="font-size: 0.84rem;">
+              <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="post" class="js-notify-sync" style="display: flex; gap: 6px; align-items: center; margin-bottom: 8px;">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <select name="order_status" class="form-control" style="padding: 6px 10px; font-size: 0.82rem;">
                 {% for os in order_statuses %}
@@ -120,11 +121,12 @@
 
             {% if order.payment_status == 'paid' %}
               <a href="{{ url_for('admin.download_invoice', order_id=order.id) }}" class="btn btn-secondary btn-sm">
-                Download Bill PDF
+                Download Invoice PDF
               </a>
             {% else %}
               <span style="font-size: 0.76rem; color: var(--color-dark-muted);">Invoice unlocks once paid</span>
             {% endif %}
+            </div>
           </td>
         </tr>
         {% else %}

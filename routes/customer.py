@@ -244,8 +244,16 @@ def logout():
 def cart():
     token = _get_session_token()
     items = StoreModel.get_cart_items(token)
-    cart_total = round(sum(item["subtotal"] for item in items), 2)
-    return render_template("customer/cart.html", cart_items=items, cart_total=cart_total)
+    settings = StoreModel.get_store_settings()
+    totals = calculate_cart_totals(items, settings, discount_minor=0)
+    cart_total = round(totals["subtotal_minor"] / 100.0, 2)
+    return render_template(
+        "customer/cart.html",
+        cart_items=items,
+        cart_total=cart_total,
+        totals=totals,
+        settings=settings,
+    )
 
 
 @customer_bp.route("/api/cart/add", methods=["POST"])
@@ -280,7 +288,12 @@ def api_cart_update():
 
     ok, msg, item_subtotal = StoreModel.update_cart_item(token, product_id, quantity)
     items = StoreModel.get_cart_items(token)
-    cart_total = round(sum(i["subtotal"] for i in items), 2)
+    settings = StoreModel.get_store_settings()
+    totals = calculate_cart_totals(items, settings, discount_minor=0)
+    cart_total = round(totals["subtotal_minor"] / 100.0, 2)
+    grand_total = round(totals["grand_total_minor"] / 100.0, 2)
+    shipping_total = round(totals["shipping_minor"] / 100.0, 2)
+    tax_total = round(totals["tax_minor"] / 100.0, 2)
     count = StoreModel.get_cart_count(token)
     status = 200 if ok else 400
     return jsonify({
@@ -288,6 +301,9 @@ def api_cart_update():
         "message": msg,
         "item_subtotal": item_subtotal,
         "cart_total": cart_total,
+        "shipping_total": shipping_total,
+        "tax_total": tax_total,
+        "grand_total": grand_total,
         "cart_count": count,
     }), status
 
@@ -303,9 +319,21 @@ def api_cart_remove():
 
     StoreModel.remove_cart_item(token, product_id)
     items = StoreModel.get_cart_items(token)
-    cart_total = round(sum(i["subtotal"] for i in items), 2)
+    settings = StoreModel.get_store_settings()
+    totals = calculate_cart_totals(items, settings, discount_minor=0)
+    cart_total = round(totals["subtotal_minor"] / 100.0, 2)
+    grand_total = round(totals["grand_total_minor"] / 100.0, 2)
+    shipping_total = round(totals["shipping_minor"] / 100.0, 2)
+    tax_total = round(totals["tax_minor"] / 100.0, 2)
     count = StoreModel.get_cart_count(token)
-    return jsonify({"success": True, "cart_total": cart_total, "cart_count": count})
+    return jsonify({
+        "success": True,
+        "cart_total": cart_total,
+        "shipping_total": shipping_total,
+        "tax_total": tax_total,
+        "grand_total": grand_total,
+        "cart_count": count,
+    })
 
 
 def _can_view_order(order):
@@ -498,7 +526,7 @@ def download_customer_invoice(order_id):
         flash("Order not found.", "error")
         return redirect(url_for("customer.shop"))
     if order.get("payment_status") != "paid":
-        flash("Bill unlocks after payment completion.", "error")
+        flash("Your invoice unlocks after payment is confirmed.", "error")
         return redirect(url_for("customer.order_success", order_id=order_id))
 
     settings = StoreModel.get_store_settings()
@@ -654,21 +682,15 @@ def track_order():
     phone = request.form.get("phone", "").strip() if request.method == "POST" else ""
     error = None
     if request.method == "POST":
-        raw_id = order_ref.upper().replace("CC-", "").strip()
+        raw_id = order_ref.upper().lstrip("#").replace("CC-", "").strip()
         if not raw_id.isdigit() or not re.fullmatch(r"[0-9]{10}", phone):
-            error = "Enter a valid order number and 10-digit checkout phone number."
+            error = "Enter a valid order number (e.g., CC-00001) and 10-digit checkout phone number."
         else:
             candidate, items = StoreModel.get_order_details(int(raw_id))
             if candidate and (candidate.get("phone") or "").strip() == phone:
                 order, order_items = candidate, items
-                labels = {
-                    "order_placed": "Order Placed", "order_confirmed": "Order Confirmed",
-                    "in_production": "In Production", "quality_check": "Quality Check",
-                    "ready_to_ship": "Ready to Ship", "out_for_delivery": "Out for Delivery",
-                    "delivered": "Delivered", "cancelled": "Cancelled",
-                }
-                order["order_status"] = labels.get(str(order.get("order_status", "")).lower(), order.get("order_status"))
-                order["payment_status"] = str(order.get("payment_status", "")).replace("_", " ").title()
+                order["order_status"] = ORDER_STATUS_LABELS.get(str(order.get("order_status", "")), order.get("order_status"))
+                order["payment_status"] = PAYMENT_STATUS_LABELS.get(str(order.get("payment_status", "")), str(order.get("payment_status", "")).replace("_", " ").title())
             else:
                 error = "We could not find an order matching those details."
     return render_template("customer/track_order.html", order=order, order_items=order_items,

@@ -394,10 +394,12 @@ function updateCartItem(productId, quantity, row) {
       row.querySelector('.js-cart-qty').value = quantity;
       row.querySelector('.js-item-subtotal').textContent = formatINR(result.data.item_subtotal);
       var subtotal  = document.getElementById('cartSubtotal');
+      var tax       = document.getElementById('cartTax');
       var total     = document.getElementById('cartTotal');
       var itemCount = document.getElementById('cartItemCount');
       if (subtotal)  { subtotal.textContent  = formatINR(result.data.cart_total); }
-      if (total)     { total.textContent     = formatINR(result.data.cart_total); }
+      if (tax && typeof result.data.tax_total === 'number') { tax.textContent = formatINR(result.data.tax_total); }
+      if (total)     { total.textContent     = formatINR(typeof result.data.grand_total === 'number' ? result.data.grand_total : result.data.cart_total); }
       if (itemCount) { itemCount.textContent = result.data.cart_count; }
       updateCartBadge(result.data.cart_count);
     } else {
@@ -425,10 +427,12 @@ function removeCartItem(productId, row) {
       if (row.parentNode) { row.parentNode.removeChild(row); }
       updateCartBadge(result.data.cart_count);
       var subtotal  = document.getElementById('cartSubtotal');
+      var tax       = document.getElementById('cartTax');
       var total     = document.getElementById('cartTotal');
       var itemCount = document.getElementById('cartItemCount');
       if (subtotal)  { subtotal.textContent  = formatINR(result.data.cart_total); }
-      if (total)     { total.textContent     = formatINR(result.data.cart_total); }
+      if (tax && typeof result.data.tax_total === 'number') { tax.textContent = formatINR(result.data.tax_total); }
+      if (total)     { total.textContent     = formatINR(typeof result.data.grand_total === 'number' ? result.data.grand_total : result.data.cart_total); }
       if (itemCount) { itemCount.textContent = result.data.cart_count; }
       showToast('Item removed from cart', 'success');
       if (result.data.cart_count === 0) {

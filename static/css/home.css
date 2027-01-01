@@ -1154,9 +1154,14 @@ a.hp-contact-card:hover {
   border-radius: 12px;
   background: var(--color-primary-light);
   color: var(--color-primary);
-  display: grid;
-  place-items: center;
-  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+}
+.hp-contact-icon svg {
+  display: block;
+  flex-shrink: 0;
 }
 .hp-contact-card strong {
   display: block;
@@ -1164,7 +1169,7 @@ a.hp-contact-card:hover {
   color: var(--color-dark);
   margin-bottom: 2px;
 }
-.hp-contact-card span {
+.hp-contact-card > div span {
   display: block;
   font-size: 0.82rem;
   color: var(--color-dark-muted);
@@ -1235,6 +1240,6 @@ a.hp-contact-card:hover {
 
 /* Alignment fix: center contact icons vertically against their text. */
 .hp-contact-card { align-items: center; min-width: 0; box-sizing: border-box; }
-.hp-contact-icon { display: grid; place-items: center; flex: 0 0 40px; }
+.hp-contact-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 40px; }
 .hp-contact-card > div { min-width: 0; }
-.hp-contact-card strong, .hp-contact-card span { overflow-wrap: anywhere; }
+.hp-contact-card strong, .hp-contact-card > div span { overflow-wrap: anywhere; }

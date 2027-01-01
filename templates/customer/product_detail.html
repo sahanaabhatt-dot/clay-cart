@@ -176,7 +176,7 @@
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-            <span>Made from <strong>{{ product.clay_type or 'Natural Red Terracotta' }}</strong> without artificial glazes or chemical dyes.</span>
+            <span>Made from <strong>{{ (product.clay_type or 'natural red terracotta')|lower }}</strong> without artificial glazes or chemical dyes.</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
@@ -354,17 +354,4 @@
   <button type="button" class="pd-lightbox-close" id="pdLightboxClose" aria-label="Close zoom view">&times;</button>
   <img src="{{ product.image_url|media_url }}?v=6" alt="{{ product.name }}" class="pd-lightbox-img" />
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const qty = document.getElementById('detailQtyInput');
-  const buyQty = document.getElementById('buyNowQty');
-  if (qty && buyQty) {
-    const sync = () => { buyQty.value = qty.value || '1'; };
-    sync();
-    document.getElementById('detailQtyInc')?.addEventListener('click', sync);
-    document.getElementById('detailQtyDec')?.addEventListener('click', sync);
-  }
-});
-</script>
 {% endblock %}

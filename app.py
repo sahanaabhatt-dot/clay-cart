@@ -157,12 +157,14 @@ def create_app():
 
         cart_token = session.get("cart_token")
         cart_count = StoreModel.get_cart_count(cart_token) if cart_token else 0
+        settings = StoreModel.get_store_settings()
 
         return {
             "current_customer": customer,
             "cart_count": cart_count,
             "admin_username": session.get("admin_username", "Admin"),
             "active_db_engine": get_db_engine(),
+            "store_shipping_minor": int(settings.get("shipping_minor") or 0),
         }
 
     @app.after_request

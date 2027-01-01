@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Clay Cart | Handmade Pottery for Everyday Living{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=5" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=6" />
 {% endblock %}
 {% block content %}
 <div class="hp-home">
@@ -46,7 +46,7 @@
         <div class="hp-hero-frame">
           <img src="{{ url_for('static', filename='images/hero-pottery.jpg') }}" alt="Traditional handmade terracotta pottery arranged in an artisan workshop" />
           <div class="hp-float hp-float-a">
-            <strong>Natural cooling</strong>
+            <strong>Naturally Cooling</strong>
             <span>Porous terracotta keeps drinking water refreshingly cool.</span>
           </div>
           <div class="hp-float hp-float-b">
@@ -89,10 +89,10 @@
           <h2>Find your kind of <em>clay.</em></h2>
           <p>Explore thoughtfully curated pottery for cooling, cooking, gifting, décor, and daily rituals.</p>
         </div>
-        <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
-          View all products
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
+          <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
+            View all products
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
       </div>
 
       <div class="hp-category-grid hp-category-grid-4">
@@ -213,7 +213,7 @@
         <a href="{{ url_for('customer.shop', q='Matka') }}" class="hp-gallery-tile">
           <img src="{{ url_for('static', filename='images/prod-water-matka.jpg') }}" alt="Traditional carved terracotta water matka" loading="lazy" />
           <div class="hp-gallery-caption">
-            <span>Natural Cooling</span>
+            <span>Naturally Cooling</span>
             <strong>Earthen Matkas</strong>
           </div>
         </a>
@@ -308,7 +308,7 @@
           <div class="hp-story-stats">
             <div><strong>{{ categories|length }}</strong><span>curated collections</span></div>
             <div><strong>Pure</strong><span>natural clay</span></div>
-            <div><strong>1&nbsp;at&nbsp;a&nbsp;time</strong><span>handcrafted pieces</span></div>
+            <div><strong>Individually</strong><span>handcrafted pieces</span></div>
           </div>
           <a href="{{ url_for('customer.shop') }}" class="hp-under-link">
             Bring home a piece of tradition
@@ -399,7 +399,7 @@
 
         <div class="hp-contact-form-card reveal reveal-delay-1">
           <h3>Send a message</h3>
-          <p class="hp-form-note">Send your question to our workshop. The team can review and manage your message from the admin dashboard.</p>
+          <p class="hp-form-note">Have a question for our workshop? Send us a message and our team will get back to you soon.</p>
 
           <div class="alert alert-error" id="contactFormError" style="display:none;"></div>
           <div class="alert alert-success" id="contactFormSuccess" style="display:none;"></div>
@@ -420,7 +420,7 @@
               <select id="contactTopic" name="ctopic" class="form-control">
                 <option value="General Question">General Question</option>
                 <option value="Product Care &amp; Sizing">Product Care &amp; Sizing</option>
-                <option value="Bulk / Festive Gifting">Bulk / Festive Gifting</option>
+                <option value="Bulk / Festive Gifting">Bulk &amp; Festive Gifting</option>
                 <option value="Order Support">Order Support</option>
               </select>
             </div>

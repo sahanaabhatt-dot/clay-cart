@@ -64,7 +64,9 @@
       <div class="stat-card-value">{{ stats.total_customers }}</div>
       <span class="stat-card-sub">Customer accounts</span>
     </div>
-    <div class="stat-icon" aria-hidden="true">👥</div>
+    <div class="stat-icon" style="background-color: var(--color-secondary); color: var(--color-dark);" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
   </div>
   <div class="stat-card accent-dark">
     <div>
@@ -78,9 +80,11 @@
     <div>
       <div class="stat-card-label">Pending Reviews</div>
       <div class="stat-card-value">{{ stats.pending_reviews }}</div>
-      <a href="{{ url_for('admin.reviews') }}" class="stat-card-sub">Review submissions →</a>
+      <a href="{{ url_for('admin.reviews') }}" class="stat-card-sub" style="color: var(--color-accent);">Review submissions →</a>
     </div>
-    <div class="stat-icon" aria-hidden="true">★</div>
+    <div class="stat-icon" style="background-color: var(--color-accent-light); color: var(--color-accent);" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
   </div>
 </div>
 
