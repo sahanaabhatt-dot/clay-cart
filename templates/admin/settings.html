@@ -1,4 +1,4 @@
-﻿{% extends "admin/admin_base.html" %}
+{% extends "admin/admin_base.html" %}
 {% block title %}Payment Settings — CLAY CART Admin{% endblock %}
 
 {% block content %}
@@ -6,7 +6,7 @@
   <div>
     <h1>Store Payment Settings</h1>
     <p style="color: var(--color-dark-muted); font-size: 0.92rem;">
-      Configure merchant UPI QR details, Cash on Delivery availability, currency, and billing rates.
+      Configure merchant UPI QR details, COD availability, currency, and billing rates.
     </p>
   </div>
 </div>
@@ -32,11 +32,11 @@
     <div style="display: flex; gap: 24px; flex-wrap: wrap;">
       <label style="display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer;">
         <input type="checkbox" name="upi_enabled" {% if settings.upi_enabled %}checked{% endif %} style="width: 18px; height: 18px;" />
-        Enable UPI QR Payment (100% Upfront)
+        Enable UPI Payment
       </label>
       <label style="display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer;">
         <input type="checkbox" name="cod_enabled" {% if settings.cod_enabled %}checked{% endif %} style="width: 18px; height: 18px;" />
-        Enable Cash on Delivery (Full payment on delivery)
+        Enable Cash on Delivery
       </label>
     </div>
 
@@ -46,7 +46,7 @@
         <input type="text" id="upiId" name="upi_id" class="form-control"
           placeholder="e.g. claycart@okaxis"
           value="{{ settings.upi_id or '' }}" />
-        <small style="color: var(--color-dark-muted);">Validated with VPA format. Never use a placeholder in production.</small>
+        <small style="color: var(--color-dark-muted);">Enter your real merchant UPI ID before accepting live payments.</small>
       </div>
       <div class="form-group">
         <label class="form-label" for="upiPayeeName">Merchant / Payee Display Name</label>

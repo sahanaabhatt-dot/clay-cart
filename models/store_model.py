@@ -1,13 +1,17 @@
-﻿import secrets
+import logging
+import secrets
 from werkzeug.security import generate_password_hash, check_password_hash
 from database.db import query_all, query_one, execute_query, get_connection, get_db_engine
 from services.payment_service import (
     ORDER_STATUSES,
+    ORDER_STATUS_LABELS,
     calculate_cart_totals,
     can_advance_to_status,
     is_upi_ready,
     is_valid_upi_id,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class StoreModel:
@@ -218,8 +222,17 @@ class StoreModel:
         user = query_one("SELECT password_hash FROM customers WHERE id = %s", (customer_id,))
         if not user or not check_password_hash(user["password_hash"], old_password):
             return False, "Your current password is incorrect."
-        if len(new_password) < 8:
-            return False, "New password must be at least 8 characters long."
+        import re
+        if not (8 <= len(new_password) <= 128):
+            return False, "Password must be 8–128 characters long."
+        if not re.search(r"[A-Z]", new_password):
+            return False, "Password must include at least one uppercase letter."
+        if not re.search(r"[a-z]", new_password):
+            return False, "Password must include at least one lowercase letter."
+        if not re.search(r"[0-9]", new_password):
+            return False, "Password must include at least one number."
+        if not re.search(r"[^A-Za-z0-9]", new_password):
+            return False, "Password must include at least one special character."
         execute_query("UPDATE customers SET password_hash = %s WHERE id = %s", (generate_password_hash(new_password), customer_id))
         return True, "Your password has been changed."
 
@@ -254,15 +267,29 @@ class StoreModel:
     # ------------------------------------------------------------------
     @staticmethod
     def get_or_create_cart(session_token, customer_id=None):
+        # A browser may retain an old login session after the local database is
+        # reset or switched. Never attach a cart to a customer row that no
+        # longer exists; that would trigger a foreign-key error.
+        if customer_id is not None:
+            customer = query_one("SELECT id FROM customers WHERE id = %s", (customer_id,))
+            if not customer:
+                customer_id = None
         cart = query_one("SELECT * FROM carts WHERE session_token = %s", (session_token,))
         if cart:
             if customer_id and not cart["customer_id"]:
                 execute_query("UPDATE carts SET customer_id = %s WHERE id = %s", (customer_id, cart["id"]))
             return cart["id"]
-        return execute_query(
-            "INSERT INTO carts (customer_id, session_token) VALUES (%s, %s)",
-            (customer_id, session_token),
-        )
+        try:
+            return execute_query(
+                "INSERT INTO carts (customer_id, session_token) VALUES (%s, %s)",
+                (customer_id, session_token),
+            )
+        except Exception:
+            # Handle race condition if another request created the cart simultaneously
+            cart = query_one("SELECT id FROM carts WHERE session_token = %s", (session_token,))
+            if cart:
+                return cart["id"]
+            raise
 
     @staticmethod
     def get_cart_items(session_token):
@@ -292,6 +319,11 @@ class StoreModel:
 
     @staticmethod
     def add_to_cart(session_token, product_id, quantity, customer_id=None):
+        try:
+            product_id = int(product_id)
+            quantity = int(quantity)
+        except (TypeError, ValueError):
+            return False, "Invalid product or quantity."
         product = StoreModel.get_product_by_id(product_id)
         if not product:
             return False, "Product not found."
@@ -320,6 +352,11 @@ class StoreModel:
 
     @staticmethod
     def update_cart_item(session_token, product_id, quantity):
+        try:
+            product_id = int(product_id)
+            quantity = int(quantity)
+        except (TypeError, ValueError):
+            return False, "Invalid product or quantity.", 0
         product = StoreModel.get_product_by_id(product_id)
         if not product:
             return False, "Product not found.", 0
@@ -422,63 +459,104 @@ class StoreModel:
 
     @staticmethod
     def place_order(session_token, customer_id, shipping_data, payment_method, discount_minor=0):
-        items = StoreModel.get_cart_items(session_token)
-        if not items:
-            return None, "Your cart is empty. Please add pottery items before placing an order."
-
         settings = StoreModel.get_store_settings()
         if payment_method == "upi_qr":
             upi_ok, upi_err = is_upi_ready(settings)
             if not upi_ok:
-                return None, upi_err or "UPI QR payment is not available."
+                return None, upi_err or "UPI payment is currently unavailable."
         elif payment_method == "cod":
             if not bool(settings.get("cod_enabled")):
-                return None, "Cash on Delivery is currently disabled in store settings."
+                return None, "Cash on Delivery is currently disabled."
         else:
             return None, "Invalid payment method selected."
-
-        # Verify stock before committing
-        for item in items:
-            fresh_prod = StoreModel.get_product_by_id(item["product_id"])
-            if not fresh_prod or fresh_prod["stock_quantity"] < item["quantity"]:
-                avail = fresh_prod["stock_quantity"] if fresh_prod else 0
-                return None, f"Insufficient stock for '{item['name']}'. Only {avail} left."
-
-        totals = calculate_cart_totals(items, settings, discount_minor=discount_minor)
-        grand_total_minor = totals["grand_total_minor"]
-        total_amount = round(grand_total_minor / 100.0, 2)
-        currency = (settings.get("currency") or "INR").upper()
-
-        if payment_method == "upi_qr":
-            payment_status = "pending"
-            advance_amount_minor = 0
-            remaining_amount_minor = 0
-        else:
-            payment_status = "cod_pending"
-            advance_amount_minor = 0
-            remaining_amount_minor = totals["grand_total_minor"]
 
         engine = get_db_engine()
         conn = get_connection()
         try:
-            def _exec(sql, params):
+            if engine == "sqlite":
+                conn.execute("BEGIN IMMEDIATE")
+
+            def _exec(sql, params=()):
                 adapted = sql.replace("%s", "?") if engine == "sqlite" else sql
                 if engine == "mysql":
                     with conn.cursor() as cur:
                         cur.execute(adapted, params)
-                        return cur.lastrowid
+                        return cur.lastrowid, cur.rowcount
                 else:
                     cur = conn.execute(adapted, params)
-                    return cur.lastrowid
+                    return cur.lastrowid, cur.rowcount
 
-            order_id = _exec(
+            def _fetchall(sql, params=()):
+                adapted = sql.replace("%s", "?") if engine == "sqlite" else sql
+                if engine == "mysql":
+                    with conn.cursor() as cur:
+                        cur.execute(adapted, params)
+                        return list(cur.fetchall())
+                else:
+                    cur = conn.execute(adapted, params)
+                    return [dict(row) for row in cur.fetchall()]
+
+            # Validate customer inside transaction so stale sessions can never cause FK errors.
+            resolved_customer_id = None
+            if customer_id is not None:
+                c_rows = _fetchall("SELECT id FROM customers WHERE id = %s", (customer_id,))
+                if c_rows:
+                    resolved_customer_id = c_rows[0]["id"]
+
+            # Load cart & live product rows inside transaction.
+            cart_rows = _fetchall("SELECT id FROM carts WHERE session_token = %s", (session_token,))
+            if not cart_rows:
+                conn.rollback()
+                return None, "Your cart is empty. Please add pottery items before placing an order."
+            cart_id = cart_rows[0]["id"]
+
+            lock_suffix = " FOR UPDATE" if engine == "mysql" else ""
+            items = _fetchall(
+                f"""SELECT ci.product_id, ci.quantity,
+                           p.name, p.price, p.stock_quantity
+                    FROM cart_items ci
+                    JOIN products p ON ci.product_id = p.id
+                    WHERE ci.cart_id = %s
+                    ORDER BY ci.added_at ASC{lock_suffix}""",
+                (cart_id,),
+            )
+            if not items:
+                conn.rollback()
+                return None, "Your cart is empty. Please add pottery items before placing an order."
+
+            # Verify sufficient stock for every item before creating the order.
+            for item in items:
+                qty = int(item["quantity"])
+                avail = int(item["stock_quantity"])
+                if qty < 1:
+                    conn.rollback()
+                    return None, f"Invalid quantity for '{item['name']}'."
+                if avail < qty:
+                    conn.rollback()
+                    return None, f"Insufficient stock for '{item['name']}'. Only {avail} left."
+
+            totals = calculate_cart_totals(items, settings, discount_minor=discount_minor)
+            grand_total_minor = totals["grand_total_minor"]
+            total_amount = round(grand_total_minor / 100.0, 2)
+            currency = (settings.get("currency") or "INR").upper()
+
+            if payment_method == "upi_qr":
+                payment_status = "pending"
+                remaining_amount_minor = 0
+                method_desc = "UPI"
+            else:
+                payment_status = "cod_pending"
+                remaining_amount_minor = grand_total_minor
+                method_desc = "Cash on Delivery"
+
+            order_id, _ = _exec(
                 """INSERT INTO orders
                    (customer_id, total_amount, subtotal_minor, discount_minor, shipping_minor,
                     tax_minor, grand_total_minor, currency, order_status, payment_method,
                     payment_status, advance_amount_minor, remaining_amount_minor, advance_paid)
                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                 (
-                    customer_id,
+                    resolved_customer_id,
                     total_amount,
                     totals["subtotal_minor"],
                     totals["discount_minor"],
@@ -489,7 +567,7 @@ class StoreModel:
                     "order_placed",
                     payment_method,
                     payment_status,
-                    advance_amount_minor,
+                    0,
                     remaining_amount_minor,
                     0,
                 ),
@@ -517,40 +595,56 @@ class StoreModel:
             )
 
             for item in items:
+                qty = int(item["quantity"])
                 unit_minor = int(round(float(item["price"]) * 100))
                 _exec(
                     """INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, unit_price_minor)
                        VALUES (%s, %s, %s, %s, %s, %s)""",
-                    (order_id, item["product_id"], item["name"], item["quantity"], float(item["price"]), unit_minor),
+                    (order_id, item["product_id"], item["name"], qty, float(item["price"]), unit_minor),
                 )
-                # Deduct stock safely preventing negative inventory
-                _exec(
+                _, updated_rows = _exec(
                     "UPDATE products SET stock_quantity = stock_quantity - %s WHERE id = %s AND stock_quantity >= %s",
-                    (item["quantity"], item["product_id"], item["quantity"]),
+                    (qty, item["product_id"], qty),
                 )
-                _exec(
-                    "UPDATE inventory SET available_stock = available_stock - %s WHERE product_id = %s AND available_stock >= %s",
-                    (item["quantity"], item["product_id"], item["quantity"]),
+                if updated_rows != 1:
+                    conn.rollback()
+                    return None, f"Insufficient stock for '{item['name']}'. Please update your cart and try again."
+
+                inv_rows = _fetchall(
+                    "SELECT id FROM inventory WHERE product_id = %s",
+                    (item["product_id"],),
                 )
+                if inv_rows:
+                    _exec(
+                        "UPDATE inventory SET available_stock = (SELECT stock_quantity FROM products WHERE id = %s) WHERE product_id = %s",
+                        (item["product_id"], item["product_id"]),
+                    )
+                else:
+                    _exec(
+                        "INSERT INTO inventory (product_id, available_stock, low_stock_threshold) SELECT id, stock_quantity, 5 FROM products WHERE id = %s",
+                        (item["product_id"],),
+                    )
 
             _exec(
                 "INSERT INTO order_events (order_id, event_type, message) VALUES (%s, %s, %s)",
                 (
                     order_id,
                     "order_placed",
-                    f"Order {order_number} placed via {'UPI QR (100% Upfront)' if payment_method == 'upi_qr' else 'COD (Full payment on delivery)'}. Simulated notification logged.",
+                    f"Order {order_number} placed via {method_desc}.",
                 ),
             )
 
+            # Clear cart atomically inside the same transaction.
+            _exec("DELETE FROM cart_items WHERE cart_id = %s", (cart_id,))
+
             conn.commit()
-        except Exception as exc:
+            return order_id, None
+        except Exception:
             conn.rollback()
-            return None, f"Unable to process order: {exc}"
+            logger.exception("Order placement failed for session_token=%s", session_token)
+            return None, "We could not process your order right now. No items were charged and your cart is safe. Please try again."
         finally:
             conn.close()
-
-        StoreModel.clear_cart(session_token)
-        return order_id, None
 
     @staticmethod
     def submit_customer_utr(order_id, utr):
@@ -628,9 +722,15 @@ class StoreModel:
     @staticmethod
     def get_order_details(order_id):
         order = query_one(
-            """SELECT o.*, s.customer_name, s.phone, s.address, s.city, s.state, s.pincode
+            """SELECT o.*,
+                      COALESCE(s.customer_name, 'Customer') AS customer_name,
+                      COALESCE(s.phone, '') AS phone,
+                      COALESCE(s.address, '') AS address,
+                      COALESCE(s.city, '') AS city,
+                      COALESCE(s.state, '') AS state,
+                      COALESCE(s.pincode, '') AS pincode
                FROM orders o
-               JOIN shipping_details s ON s.order_id = o.id
+               LEFT JOIN shipping_details s ON s.order_id = o.id
                WHERE o.id = %s""",
             (order_id,),
         )
@@ -646,9 +746,13 @@ class StoreModel:
     @staticmethod
     def get_customer_orders(customer_id):
         orders = query_all(
-            """SELECT o.*, s.customer_name, s.city, s.state, s.pincode
+            """SELECT o.*,
+                      COALESCE(s.customer_name, 'Customer') AS customer_name,
+                      COALESCE(s.city, '') AS city,
+                      COALESCE(s.state, '') AS state,
+                      COALESCE(s.pincode, '') AS pincode
                FROM orders o
-               JOIN shipping_details s ON s.order_id = o.id
+               LEFT JOIN shipping_details s ON s.order_id = o.id
                WHERE o.customer_id = %s
                ORDER BY o.id DESC""",
             (customer_id,),
@@ -815,13 +919,21 @@ class StoreModel:
         total_products = query_one("SELECT COUNT(*) AS cnt FROM products")["cnt"]
         total_categories = query_one("SELECT COUNT(*) AS cnt FROM categories")["cnt"]
         total_orders = query_one("SELECT COUNT(*) AS cnt FROM orders")["cnt"]
+        total_customers = query_one("SELECT COUNT(*) AS cnt FROM customers")["cnt"]
+        pending_reviews = query_one("SELECT COUNT(*) AS cnt FROM product_reviews WHERE status = %s", ("pending",))["cnt"]
+        paid_revenue = query_one(
+            "SELECT COALESCE(SUM(grand_total_minor), 0) AS amount FROM orders WHERE payment_status = %s",
+            ("paid",),
+        )["amount"] or 0
         low_stock_products = query_all(
             "SELECT id, name, stock_quantity FROM products WHERE stock_quantity <= 5 ORDER BY stock_quantity ASC"
         )
         recent_orders = query_all(
-            """SELECT o.id, o.order_number, o.total_amount, o.grand_total_minor, o.order_status, o.created_at, s.customer_name
+            """SELECT o.id, o.order_number, o.total_amount, o.grand_total_minor,
+                      o.order_status, o.payment_method, o.payment_status,
+                      o.created_at, COALESCE(s.customer_name, 'Guest') AS customer_name
                FROM orders o
-               JOIN shipping_details s ON s.order_id = o.id
+               LEFT JOIN shipping_details s ON s.order_id = o.id
                ORDER BY o.id DESC
                LIMIT 6"""
         )
@@ -833,7 +945,7 @@ class StoreModel:
                LIMIT 10"""
         )
         status_rows = query_all("SELECT order_status, COUNT(*) AS cnt FROM orders GROUP BY order_status")
-        order_status_counts = {"Pending": 0, "Processing": 0, "Shipped": 0, "Delivered": 0}
+        order_status_counts = {"Pending": 0, "Processing": 0, "Shipped": 0, "Delivered": 0, "Cancelled": 0}
         for r in status_rows:
             st = r["order_status"]
             if st in ("order_placed", "Pending"):
@@ -844,12 +956,17 @@ class StoreModel:
                 order_status_counts["Shipped"] += r["cnt"]
             elif st in ("delivered", "Delivered"):
                 order_status_counts["Delivered"] += r["cnt"]
+            elif st in ("cancelled", "Cancelled"):
+                order_status_counts["Cancelled"] += r["cnt"]
 
         return {
             "stats": {
                 "total_products": total_products,
                 "total_categories": total_categories,
                 "total_orders": total_orders,
+                "total_customers": total_customers,
+                "pending_reviews": pending_reviews,
+                "paid_revenue": round(int(paid_revenue) / 100, 2),
                 "low_stock_count": len(low_stock_products),
             },
             "low_stock_products": low_stock_products,
@@ -861,9 +978,15 @@ class StoreModel:
     @staticmethod
     def get_all_orders_admin():
         orders = query_all(
-            """SELECT o.*, s.customer_name, s.phone, s.city, s.state, s.pincode
+            """SELECT o.*,
+                      COALESCE(s.customer_name, 'Customer') AS customer_name,
+                      COALESCE(s.phone, '') AS phone,
+                      COALESCE(s.address, '') AS address,
+                      COALESCE(s.city, '') AS city,
+                      COALESCE(s.state, '') AS state,
+                      COALESCE(s.pincode, '') AS pincode
                FROM orders o
-               JOIN shipping_details s ON s.order_id = o.id
+               LEFT JOIN shipping_details s ON s.order_id = o.id
                ORDER BY o.id DESC"""
         )
         for order in orders:
@@ -904,43 +1027,22 @@ class StoreModel:
         return True, "UPI payment marked as failed."
 
     @staticmethod
-    def verify_cod_advance(order_id):
-        """Legacy COD advance verification; no longer used."""
-        order = query_one("SELECT * FROM orders WHERE id = %s", (order_id,))
-        if not order:
-            return False, "Order not found."
-        if order["payment_method"] != "cod":
-            return False, "Order is not a COD order."
-        if not (order.get("customer_utr") or "").strip():
-            return False, "Cannot verify 50% COD advance: customer has not submitted an advance UTR yet."
-        execute_query(
-            "UPDATE orders SET advance_paid = %s, payment_status = %s WHERE id = %s",
-            (1, "cod_pending", order_id),
-        )
-        StoreModel._log_order_event(
-            order_id,
-            "cod_advance_verified",
-            f"Admin verified 50% COD advance (UTR: {order['customer_utr']}). Order confirmation and transport unlocked.",
-        )
-        return True, "50% COD advance verified! Order confirmation and transport are now unlocked."
-
-    @staticmethod
     def confirm_cod_collected(order_id):
-        """Confirm the full COD amount collected after delivery."""
+        """Confirm the full COD amount was collected when the order was delivered."""
         order = query_one("SELECT * FROM orders WHERE id = %s", (order_id,))
         if not order:
             return False, "Order not found."
         if order["payment_method"] != "cod":
-            return False, "Order is not a COD order."
+            return False, "Order is not a Cash on Delivery order."
         if order.get("order_status") != "delivered":
-            return False, "Order must be marked as delivered before confirming COD collection."
+            return False, "Order must be marked 'Delivered' before confirming Cash on Delivery collection."
         execute_query("UPDATE orders SET payment_status = %s WHERE id = %s", ("paid", order_id))
         StoreModel._log_order_event(
             order_id,
             "cod_collected",
-            "Admin confirmed full COD payment collected on delivery. Invoice unlocked.",
+            "Cash on Delivery payment collected on delivery. Payment marked as paid; invoice unlocked.",
         )
-        return True, "Full COD payment confirmed! Payment is now paid and invoice is unlocked."
+        return True, "Cash on Delivery payment confirmed! Invoice is now unlocked."
 
     @staticmethod
     def confirm_refund(order_id):
@@ -997,15 +1099,18 @@ class StoreModel:
                     run("UPDATE products SET stock_quantity = stock_quantity + %s WHERE id = %s", (qty, pid))
                     run("UPDATE inventory SET available_stock = available_stock + %s WHERE product_id = %s", (qty, pid))
 
+            label = ORDER_STATUS_LABELS.get(order_status, order_status)
+            prev_label = ORDER_STATUS_LABELS.get(previous, previous)
             run("UPDATE orders SET order_status = %s WHERE id = %s", (order_status, order_id))
             run(
                 "INSERT INTO order_events (order_id, event_type, message) VALUES (%s, %s, %s)",
-                (order_id, "status_updated", f"Order status updated from '{previous}' to '{order_status}'."),
+                (order_id, "status_updated", f"Order status updated from '{prev_label}' to '{label}'."),
             )
             conn.commit()
-            return True, f"Order status updated to {order_status}."
-        except Exception as exc:
+            return True, f"Order status updated to {label}."
+        except Exception:
             conn.rollback()
-            return False, f"Unable to update order: {exc}"
+            logger.exception("Failed to update order_id=%s status=%s", order_id, order_status)
+            return False, "Unable to update order status right now. Please try again."
         finally:
             conn.close()

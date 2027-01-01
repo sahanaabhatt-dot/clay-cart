@@ -1,4 +1,4 @@
-﻿{% extends "admin/admin_base.html" %}
+{% extends "admin/admin_base.html" %}
 {% block title %}Order Management — CLAY CART Admin{% endblock %}
 
 {% block content %}
@@ -6,7 +6,7 @@
   <div>
     <h1>Order Management &amp; Payment Verification</h1>
     <p style="color: var(--color-dark-muted); font-size: 0.92rem;">
-      Verify UPI / 50% COD advance UTRs, gate manufacturing &amp; transport, and unlock paid invoices.
+      Verify UPI payments, manage delivery, and record COD payment after delivery.
     </p>
   </div>
 </div>
@@ -26,7 +26,7 @@
           <th>Order</th>
           <th>Customer &amp; Date</th>
           <th>Items &amp; Totals</th>
-          <th>Payment &amp; UTR Verification</th>
+          <th>Payment Status</th>
           <th>Transport &amp; Invoice</th>
         </tr>
       </thead>
@@ -38,7 +38,7 @@
           <td>
             <strong>#{{ order_num }}</strong>
             <div style="font-size: 0.76rem; color: var(--color-dark-muted);">
-              {{ 'UPI QR (100%)' if order.payment_method == 'upi_qr' else ('COD (Pay on Delivery)' if order.payment_method == 'cod' else order.payment_method) }}
+              {{ 'UPI' if order.payment_method == 'upi_qr' else ('Cash on Delivery' if order.payment_method == 'cod' else order.payment_method) }}
             </div>
             {% if order.transaction_ref %}
               <div style="font-size: 0.72rem; color: var(--color-dark-muted);">Ref: {{ order.transaction_ref }}</div>
@@ -46,7 +46,8 @@
           </td>
           <td>
             <strong>{{ order.customer_name }}</strong>
-            <div style="font-size: 0.78rem; color: var(--color-dark-muted);">{{ order.city }}, {{ order.state }} ({{ order.phone }})</div>
+            {% if order.address %}<div style="font-size: 0.76rem; color: var(--color-dark-muted); max-width: 220px;">{{ order.address }}</div>{% endif %}
+            <div style="font-size: 0.78rem; color: var(--color-dark-muted);">{{ order.city }}, {{ order.state }} {{ order.pincode }} ({{ order.phone }})</div>
             <div style="font-size: 0.76rem; color: var(--color-dark-muted); margin-top: 2px;">{{ order.created_at }}</div>
           </td>
           <td style="font-size: 0.84rem; max-width: 240px;">
@@ -56,8 +57,6 @@
             <div style="margin-top: 6px; font-weight: 700; color: var(--color-primary);">
               Total: ₹{{ "%.2f"|format(total_minor / 100) }}
             </div>
-            {% if order.payment_method == 'cod' %}
-            {% endif %}
           </td>
           <td style="min-width: 230px;">
             <div style="margin-bottom: 6px;">
@@ -66,9 +65,11 @@
               </span>
             </div>
 
+            {% if order.payment_method == 'upi_qr' %}
             <div style="font-size: 0.8rem; margin-bottom: 8px;">
               UTR: <strong>{{ order.customer_utr or 'Not submitted' }}</strong>
             </div>
+            {% endif %}
 
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
               {% if order.payment_method == 'upi_qr' and order.payment_status in ['pending', 'verification_pending'] %}
@@ -82,15 +83,11 @@
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn btn-danger-outline btn-sm">Reject / Mark Failed</button>
                 </form>
-              {% elif order.payment_method == 'cod' %}
-                {% if order.payment_status != 'paid' and order.order_status == 'delivered' %}
-                  <form action="{{ url_for('admin.confirm_cod_collected', order_id=order.id) }}" method="post" class="js-notify-sync">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                    <button type="submit" class="btn btn-primary btn-sm">
-                      Confirm COD Collected (Mark Paid)
-                    </button>
-                  </form>
-                {% endif %}
+              {% elif order.payment_method == 'cod' and order.order_status == 'delivered' and order.payment_status != 'paid' %}
+                <form action="{{ url_for('admin.confirm_cod_collected', order_id=order.id) }}" method="post" class="js-notify-sync">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-primary btn-sm">Mark COD Payment Collected</button>
+                </form>
               {% endif %}
 
               {% if order.payment_status == 'paid' %}
@@ -103,7 +100,7 @@
             </div>
           </td>
           <td style="min-width: 220px;">
-            {% set gate_locked = (order.payment_method == 'upi_qr' and order.payment_status != 'paid') or False %}
+            {% set gate_locked = order.payment_method == 'upi_qr' and order.payment_status != 'paid' %}
             <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="post" class="js-notify-sync" style="display: flex; gap: 6px; align-items: center; margin-bottom: 8px;">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <select name="order_status" class="form-control" style="padding: 6px 10px; font-size: 0.82rem;">
@@ -117,7 +114,7 @@
             </form>
             {% if gate_locked and order.order_status != 'cancelled' %}
               <div style="font-size: 0.74rem; color: var(--color-danger); margin-bottom: 6px;">
-                Transport gated until {{ 'full UPI payment is verified' if order.payment_method == 'upi_qr' else 'COD payment is collected on delivery' }}.
+                Verify UPI payment before confirming or shipping this order.
               </div>
             {% endif %}
 
@@ -126,7 +123,7 @@
                 Download Bill PDF
               </a>
             {% else %}
-              <span style="font-size: 0.76rem; color: var(--color-dark-muted);">Bill Unlocks After Payment Completion</span>
+              <span style="font-size: 0.76rem; color: var(--color-dark-muted);">Invoice unlocks once paid</span>
             {% endif %}
           </td>
         </tr>

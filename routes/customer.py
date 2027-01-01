@@ -26,7 +26,7 @@ def _get_session_token():
 @customer_bp.route("/")
 def home():
     categories = StoreModel.get_categories()
-    featured_products = StoreModel.get_featured_products(limit=4)
+    featured_products = StoreModel.get_featured_products(limit=8)
     return render_template(
         "customer/home.html",
         categories=categories,
@@ -36,11 +36,13 @@ def home():
 
 @customer_bp.route("/shop")
 def shop():
-    search_query = request.args.get("q", "").strip()
+    search_query = request.args.get("q", "").strip()[:100]
     cat_raw = request.args.get("category", "").strip()
     min_raw = request.args.get("min_price", "").strip()
     max_raw = request.args.get("max_price", "").strip()
     sort_by = request.args.get("sort", "newest").strip()
+    if sort_by not in {"newest", "price_asc", "price_desc", "name_asc"}:
+        sort_by = "newest"
     availability = request.args.get("availability", "all").strip().lower()
     if availability not in {"all", "in_stock", "out_of_stock"}:
         availability = "all"
@@ -69,7 +71,10 @@ def shop():
         sort_by=sort_by,
     )
 
-    page = max(1, int(request.args.get("page", 1) or 1))
+    try:
+        page = max(1, int(request.args.get("page", 1) or 1))
+    except (TypeError, ValueError):
+        page = 1
     per_page = 12
     total = len(products)
     total_pages = max(1, (total + per_page - 1) // per_page)
@@ -165,8 +170,16 @@ def register():
             error = "All fields are required."
         elif not re.match(r"^[0-9]{10}$", phone):
             error = "Please enter a valid 10-digit mobile number."
-        elif len(password) < 6:
-            error = "Password must be at least 6 characters long."
+        elif len(password) < 8 or len(password) > 128:
+            error = "Password must be 8–128 characters long."
+        elif not re.search(r"[A-Z]", password):
+            error = "Password must include at least one uppercase letter."
+        elif not re.search(r"[a-z]", password):
+            error = "Password must include at least one lowercase letter."
+        elif not re.search(r"[0-9]", password):
+            error = "Password must include at least one number."
+        elif not re.search(r"[^A-Za-z0-9]", password):
+            error = "Password must include at least one special character."
         elif password != confirm_password:
             error = "Passwords do not match."
 
@@ -220,6 +233,9 @@ def login():
 @customer_bp.route("/logout", methods=["POST"])
 def logout():
     session.pop("customer_id", None)
+    session.pop("cart_token", None)
+    session.pop("last_order_id", None)
+    session.pop("checkout_submission_token", None)
     flash("You have been logged out.", "success")
     return redirect(url_for("customer.home"))
 
@@ -235,10 +251,16 @@ def cart():
 @customer_bp.route("/api/cart/add", methods=["POST"])
 def api_cart_add():
     data = request.get_json(silent=True) or {}
-    product_id = data.get("product_id")
-    quantity = int(data.get("quantity", 1) or 1)
+    try:
+        product_id = int(data.get("product_id"))
+        quantity = int(data.get("quantity", 1) or 1)
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "message": "Invalid product or quantity.", "cart_count": StoreModel.get_cart_count(_get_session_token())}), 400
     token = _get_session_token()
     customer_id = session.get("customer_id")
+    if customer_id and not StoreModel.get_customer_by_id(customer_id):
+        session.pop("customer_id", None)
+        customer_id = None
 
     ok, msg = StoreModel.add_to_cart(token, product_id, quantity, customer_id)
     count = StoreModel.get_cart_count(token)
@@ -249,8 +271,11 @@ def api_cart_add():
 @customer_bp.route("/api/cart/update", methods=["POST"])
 def api_cart_update():
     data = request.get_json(silent=True) or {}
-    product_id = data.get("product_id")
-    quantity = int(data.get("quantity", 1) or 1)
+    try:
+        product_id = int(data.get("product_id"))
+        quantity = int(data.get("quantity", 1) or 1)
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "message": "Invalid product or quantity."}), 400
     token = _get_session_token()
 
     ok, msg, item_subtotal = StoreModel.update_cart_item(token, product_id, quantity)
@@ -270,7 +295,10 @@ def api_cart_update():
 @customer_bp.route("/api/cart/remove", methods=["POST"])
 def api_cart_remove():
     data = request.get_json(silent=True) or {}
-    product_id = data.get("product_id")
+    try:
+        product_id = int(data.get("product_id"))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "message": "Invalid product."}), 400
     token = _get_session_token()
 
     StoreModel.remove_cart_item(token, product_id)
@@ -302,6 +330,16 @@ def checkout():
     cart_total = round(totals["grand_total_minor"] / 100.0, 2)
 
     if request.method == "POST":
+        # Prevent duplicate order submissions when user double-clicks or refreshes.
+        submitted_token = request.form.get("submission_token", "").strip()
+        expected_token = session.get("checkout_submission_token")
+        if not expected_token or not submitted_token or submitted_token != expected_token:
+            last_id = session.get("last_order_id")
+            if last_id:
+                return redirect(url_for("customer.order_success", order_id=last_id))
+            flash("Your checkout session refreshed. Please review your order and submit again.", "warning")
+            return redirect(url_for("customer.checkout"))
+
         customer_name = request.form.get("customer_name", "").strip()
         phone = request.form.get("phone", "").strip()
         address = request.form.get("address", "").strip()
@@ -315,12 +353,16 @@ def checkout():
         error = None
         if not all([customer_name, phone, address, city, state, pincode]):
             error = "Please complete all required shipping fields."
+        elif len(customer_name) < 2 or len(customer_name) > 120:
+            error = "Please enter a valid recipient name."
         elif not re.match(r"^[0-9]{10}$", phone):
             error = "Please enter a valid 10-digit phone number."
+        elif len(address) < 5 or len(address) > 400:
+            error = "Please enter a complete street address."
         elif not re.match(r"^[0-9]{6}$", pincode):
             error = "Please enter a valid 6-digit PIN code."
         elif payment_method == "upi_qr" and not upi_ready:
-            error = upi_notice or "UPI QR payment is currently unavailable."
+            error = upi_notice or "UPI payment is currently unavailable."
         elif payment_method == "cod" and not bool(settings.get("cod_enabled")):
             error = "Cash on Delivery is currently disabled."
 
@@ -335,12 +377,18 @@ def checkout():
                 upi_notice=upi_notice,
                 error=error,
                 form=request.form,
+                submission_token=expected_token,
                 saved_addresses=StoreModel.get_customer_addresses(session.get("customer_id")) if session.get("customer_id") else [],
             )
 
+        customer_id = session.get("customer_id")
+        if customer_id and not StoreModel.get_customer_by_id(customer_id):
+            session.pop("customer_id", None)
+            customer_id = None
+
         order_id, order_err = StoreModel.place_order(
             session_token=token,
-            customer_id=session.get("customer_id"),
+            customer_id=customer_id,
             shipping_data={
                 "customer_name": customer_name,
                 "phone": phone,
@@ -353,16 +401,29 @@ def checkout():
         )
 
         if order_err:
+            # Refresh cart items in case stock changed while on checkout page
+            fresh_items = StoreModel.get_cart_items(token)
+            fresh_totals = calculate_cart_totals(fresh_items, settings, discount_minor=0) if fresh_items else totals
             return render_template(
-                "customer/order_confirmation.html",
-                order=None,
-                order_items=[],
-                order_error=order_err,
+                "customer/checkout.html",
+                cart_items=fresh_items or items,
+                cart_total=round(fresh_totals["grand_total_minor"] / 100.0, 2),
+                totals=fresh_totals,
+                settings=settings,
+                upi_ready=upi_ready,
+                upi_notice=upi_notice,
+                error=order_err,
+                form=request.form,
+                submission_token=expected_token,
+                saved_addresses=StoreModel.get_customer_addresses(customer_id) if customer_id else [],
             )
 
+        session.pop("checkout_submission_token", None)
         session["last_order_id"] = order_id
         return redirect(url_for("customer.order_success", order_id=order_id))
 
+    submission_token = uuid.uuid4().hex
+    session["checkout_submission_token"] = submission_token
     return render_template(
         "customer/checkout.html",
         cart_items=items,
@@ -373,6 +434,7 @@ def checkout():
         upi_notice=upi_notice,
         error=None,
         form={},
+        submission_token=submission_token,
         saved_addresses=StoreModel.get_customer_addresses(session.get("customer_id")) if session.get("customer_id") else [],
     )
 
@@ -397,7 +459,7 @@ def order_success(order_id):
     upi_ready, upi_notice = is_upi_ready(settings)
     upi_uri = None
     qr_svg = None
-    if upi_ready and order.get("payment_status") not in ("paid", "refunded"):
+    if order.get("payment_method") == "upi_qr" and upi_ready and order.get("payment_status") not in ("paid", "refunded"):
         upi_uri = build_upi_uri(order, settings)
         qr_svg = generate_qr_svg(upi_uri)
 
@@ -445,7 +507,7 @@ def download_customer_invoice(order_id):
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="MMS-Invoice-{order_number}.pdf"'},
+        headers={"Content-Disposition": f'attachment; filename="ClayCart-Invoice-{order_number}.pdf"'},
     )
 
 
@@ -459,7 +521,6 @@ def order_status_api(order_id):
         "order_number": order.get("order_number") or f"CC-{order['id']:05d}",
         "order_status": order["order_status"],
         "payment_status": order["payment_status"],
-        "advance_paid": bool(order.get("advance_paid")),
         "customer_utr": order.get("customer_utr") or "",
     })
 
@@ -494,6 +555,8 @@ def account_password():
     confirm = request.form.get("confirm_password", "")
     if new != confirm:
         flash("New passwords do not match.", "error")
+    elif not (8 <= len(new) <= 128) or not re.search(r"[A-Z]", new) or not re.search(r"[a-z]", new) or not re.search(r"[0-9]", new) or not re.search(r"[^A-Za-z0-9]", new):
+        flash("Use 8–128 characters with uppercase, lowercase, a number and a special character.", "error")
     else:
         ok, message = StoreModel.change_customer_password(customer_id, old, new)
         flash(message, "success" if ok else "error")
@@ -534,29 +597,41 @@ def my_orders():
         return redirect(url_for("customer.login", next=url_for("customer.my_orders")))
 
     orders = StoreModel.get_customer_orders(customer_id)
-    return render_template("customer/orders.html", orders=orders)
+    return render_template(
+        "customer/orders.html",
+        orders=orders,
+        order_status_labels=ORDER_STATUS_LABELS,
+        payment_status_labels=PAYMENT_STATUS_LABELS,
+    )
 
 
 @customer_bp.route("/buy-now/<int:product_id>", methods=["POST"])
 def buy_now(product_id):
-    if not session.get("customer_id"):
-        flash("Please sign in before buying a product.", "warning")
-        return redirect(url_for("customer.login", next=url_for("customer.product_detail", product_id=product_id)))
     product = StoreModel.get_product_by_id(product_id)
-    if not product or product["stock_quantity"] <= 0:
-        flash("This product is currently out of stock.", "error")
+    if not product:
+        flash("Product not found.", "error")
         return redirect(url_for("customer.shop"))
+    if product["stock_quantity"] <= 0:
+        flash("This product is currently out of stock.", "error")
+        return redirect(url_for("customer.product_detail", product_id=product_id))
+
     token = _get_session_token()
+    customer_id = session.get("customer_id")
+    if customer_id and not StoreModel.get_customer_by_id(customer_id):
+        session.pop("customer_id", None)
+        customer_id = None
+
     try:
         quantity = int(request.form.get("quantity", 1))
     except (TypeError, ValueError):
         quantity = 1
     quantity = max(1, min(quantity, int(product["stock_quantity"])))
+
     StoreModel.clear_cart(token)
-    ok, message = StoreModel.add_to_cart(token, product_id, quantity, session.get("customer_id"))
+    ok, message = StoreModel.add_to_cart(token, product_id, quantity, customer_id)
     if not ok:
         flash(message, "error")
-        return redirect(url_for("customer.shop"))
+        return redirect(url_for("customer.product_detail", product_id=product_id))
     return redirect(url_for("customer.checkout"))
 
 

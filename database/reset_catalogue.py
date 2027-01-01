@@ -1,4 +1,4 @@
-﻿"""
+"""
 Full catalogue reset:
 - Delete all existing products + inventory
 - Set categories to the 8 new ones
@@ -28,7 +28,7 @@ def run(sql, params=()):
     finally:
         conn.close()
 
-# â”€â”€ 1. Wipe products + inventory (keep orders intact) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Clay Cart catalogue setup
 print("Clearing products & inventory...")
 run("DELETE FROM inventory")
 run("DELETE FROM cart_items")
@@ -37,7 +37,7 @@ run("DELETE FROM shipping_details")
 run("DELETE FROM orders")
 run("DELETE FROM products")
 
-# â”€â”€ 2. Set the 8 categories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Catalogue section
 print("Setting categories...")
 run("DELETE FROM categories")
 
@@ -59,179 +59,67 @@ for name, desc, img in CATEGORIES:
     )
     print(f"  + {name}")
 
-# â”€â”€ 3. Load category IDs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Catalogue section
 cats = {c["name"]: c["id"] for c in query_all("SELECT id, name FROM categories")}
 
-# â”€â”€ 4. Seed 5 products per category â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# (category, name, description, clay_type, price, stock, image, featured)
+# Catalogue section
+# Catalogue section
 PRODUCTS = [
-    # â”€â”€ Clay Pots â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Clay Pots", "Traditional Water Pot",
-     "Classic hand-thrown terracotta water pot that keeps water naturally cool and fresh.",
-     "Natural Red Terracotta", 449, 20, "products/prod-traditional-water-pot.jpg", 1),
+    # Clay Pots — everyday earthenware and cooking vessels
+    ("Clay Pots", "Traditional Water Ghada", "Hand-thrown earthen water pot with a wide body and narrow mouth for storing drinking water.", "Natural red terracotta", 449, 20, "catalogue/antique-finish-water-ghada-12l.svg", 1),
+    ("Clay Pots", "Family Cooling Matka", "Porous unglazed clay matka traditionally used to keep drinking water naturally cool.", "Porous terracotta", 549, 18, "catalogue/carved-rajasthani-cooling-matka-10l.svg", 1),
+    ("Clay Pots", "Terracotta Dal Handi", "Lidded earthen handi made for slow cooking dals, vegetables and traditional gravies.", "Cooking-grade terracotta", 699, 14, "catalogue/terracotta-dal-cooking-handi-with-lid-3l.svg", 1),
+    ("Clay Pots", "Clay Biryani Handi", "Traditional deep clay handi with lid for dum-style rice dishes and slow cooking.", "Cooking-grade terracotta", 799, 12, "catalogue/jaipur-terracotta-biryani-handi-2-5l.svg", 0),
+    ("Clay Pots", "Clay Casserole Pot", "Lidded earthen casserole for serving and retaining warmth in home-cooked meals.", "Natural terracotta", 649, 16, "catalogue/clay-casserole-hot-pot.svg", 0),
 
-    ("Clay Pots", "Matka",
-     "Wide-bodied earthen matka for storing drinking water — cools naturally without electricity.",
-     "Porous Cooling Terracotta", 349, 30, "products/prod-matka.jpg", 0),
+    # Clay Water Bottles — bottles, surahis and water dispensers
+    ("Clay Water Bottles", "Terracotta Fridge Bottle Set", "Pair of reusable terracotta bottles for storing water in the refrigerator or on the dining table.", "Fine terracotta", 499, 20, "catalogue/terracotta-fridge-bottle-set-2-pieces.svg", 1),
+    ("Clay Water Bottles", "Earthen Table Surahi", "Wheel-thrown long-neck surahi traditionally used for serving cool drinking water.", "Porous terracotta", 599, 15, "catalogue/handcrafted-earthen-table-surahi-2l.svg", 1),
+    ("Clay Water Bottles", "Storage Surahi with Lid", "Large covered earthen surahi for storing drinking water at home.", "Porous terracotta", 699, 12, "catalogue/storage-surahi-with-lid-3l.svg", 0),
+    ("Clay Water Bottles", "Mini Table Matka", "Compact earthen water pot suitable for a small household or dining table.", "Natural red clay", 299, 25, "catalogue/mini-table-matka-1-5l.svg", 0),
+    ("Clay Water Bottles", "Clay Water Cooler with Tap", "Traditional clay water dispenser with a tap for convenient household use.", "Porous terracotta", 999, 8, "catalogue/clay-water-cooler-jug-with-tap.svg", 1),
 
-    ("Clay Pots", "Clay Cooking Pot",
-     "Seasoned terracotta cooking pot for slow-cooked dals, curries and rice dishes.",
-     "Seasoned Cooking Terracotta", 599, 15, "products/prod-clay-cooking-pot.jpg", 1),
+    # Kitchenware — cookware and food preparation items
+    ("Kitchenware", "Clay Cooking Tawa", "Flat earthen tawa for traditional slow heating and serving rotis.", "Cooking-grade clay", 399, 18, "catalogue/clay-cooking-tawa-10-inch.svg", 1),
+    ("Kitchenware", "Clay Idli Steamer Plates", "Set of clay steaming plates designed for preparing idlis in a suitable steamer.", "Natural clay", 499, 15, "catalogue/clay-idli-steamer-plates-set-of-2.svg", 0),
+    ("Kitchenware", "Clay Spice Box Set", "Pair of lidded clay containers for storing everyday whole spices and masalas.", "Terracotta", 349, 20, "catalogue/clay-spice-boxes-set-of-2.svg", 0),
+    ("Kitchenware", "Clay Soup Pot", "Earthen soup pot with side handles for slow simmering and serving.", "Cooking-grade terracotta", 549, 12, "catalogue/clay-soup-pot-with-side-handles.svg", 1),
+    ("Kitchenware", "Clay Chicken Handi", "Traditional lidded handi for slow-cooked chicken, vegetables and regional recipes.", "Cooking-grade terracotta", 699, 10, "catalogue/mitti-chicken-handi-2l.svg", 0),
 
-    ("Clay Pots", "Clay Storage Pot",
-     "Large-capacity clay storage pot for grains, pickles, jaggery and dry goods.",
-     "Coarse River Clay", 799, 10, "products/prod-clay-storage-pot.jpg", 0),
+    # Home Decor — decorative pottery and craft pieces
+    ("Home Decor", "Rustic Terracotta Urli", "Wide decorative clay urli bowl for flower petals and floating candles.", "Terracotta", 599, 12, "catalogue/rustic-clay-urli-bowl.svg", 1),
+    ("Home Decor", "Terracotta Table Vase", "Handmade rustic clay vase for dried flowers or as a standalone decor piece.", "Terracotta", 449, 15, "catalogue/kumharwada-rustic-terracotta-table-vase.svg", 1),
+    ("Home Decor", "Mini Display Vase Set", "Set of three small clay vases for shelves, tables and compact spaces.", "Terracotta", 549, 10, "catalogue/set-of-3-mini-display-vases.svg", 0),
+    ("Home Decor", "Terracotta Wall Art Panel", "Decorative clay wall panel with traditional handcrafted surface patterns.", "Fired terracotta", 899, 7, "catalogue/p-wall-art-panel.svg", 0),
+    ("Home Decor", "Terracotta Wind Chime", "Decorative hanging wind chime made with small clay elements.", "Terracotta", 399, 14, "catalogue/terracotta-wind-chime.svg", 0),
 
-    ("Clay Pots", "Handi Pot",
-     "Traditional handi-shaped pot for biryani, dal and slow-cooked gravies.",
-     "Unglazed Red River Clay", 649, 18, "products/prod-handi-pot.jpg", 0),
+    # Planters & Garden Pots — plant pots and garden accessories
+    ("Planters & Garden Pots", "Medium Terracotta Planter", "Breathable clay planter for indoor and outdoor plants; includes a drainage opening.", "Terracotta", 299, 30, "catalogue/terracotta-planter-medium.svg", 1),
+    ("Planters & Garden Pots", "Handpainted Planter Set", "Pair of decorated clay planters for balcony plants and home gardens.", "Painted terracotta", 599, 14, "catalogue/handpainted-planters-set-of-2.svg", 1),
+    ("Planters & Garden Pots", "Dhaga Clay Pot", "Traditional wheel-thrown clay pot with a simple rustic profile for planting or display.", "Natural clay", 349, 18, "catalogue/kumhar-wheel-thrown-dhaga-pot.svg", 0),
+    ("Planters & Garden Pots", "Mini Clay Planter", "Small terracotta planter for succulents, herbs and desk plants.", "Terracotta", 149, 40, "catalogue/p-planter-medium.svg", 0),
+    ("Planters & Garden Pots", "Painted Terracotta Planter", "Decorative painted clay planter for indoor plants and balcony corners.", "Painted terracotta", 399, 16, "catalogue/p-planter-painted.svg", 0),
 
-    # â”€â”€ Clay Water Bottles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Clay Water Bottles", "Traditional Clay Bottle",
-     "Handcrafted clay bottle that keeps water cool and mineral-rich throughout the day.",
-     "Porous Cooling Terracotta", 299, 25, "products/prod-trad-clay-bottle.jpg", 1),
+    # Diyas & Lamps — traditional clay lighting
+    ("Diyas & Lamps", "Carved Terracotta Diya Set", "Set of five carved clay diyas for festive and everyday oil lighting.", "Fired terracotta", 249, 40, "catalogue/heritage-carved-terracotta-diya-set-pack-of-5.svg", 1),
+    ("Diyas & Lamps", "Lotus Clay Diya", "Lotus-shaped clay oil lamp for festive decoration and daily prayers.", "Natural clay", 99, 60, "catalogue/lotus-shaped-clay-diya.svg", 1),
+    ("Diyas & Lamps", "Panchmukhi Clay Lamp", "Five-wick traditional clay oil lamp for aarti and festive occasions.", "Fired terracotta", 349, 18, "catalogue/panchmukhi-temple-clay-oil-lamp.svg", 0),
+    ("Diyas & Lamps", "Hanging Clay Lantern Diya", "Decorative hanging clay lantern designed to hold a small diya or tealight.", "Terracotta", 399, 12, "catalogue/hanging-clay-lantern-diya.svg", 0),
+    ("Diyas & Lamps", "Single Long-Wick Diya", "Deep clay diya suitable for a longer-burning cotton wick with oil.", "Natural clay", 79, 70, "catalogue/single-long-wick-diya.svg", 0),
 
-    ("Clay Water Bottles", "Fridge Water Bottle",
-     "Slim terracotta bottle sized to fit refrigerator door shelves — cool and chemical-free.",
-     "Fine Kiln-Fired Terracotta", 349, 20, "products/prod-fridge-bottle.jpg", 0),
+    # Dinnerware — cups, glasses, bowls and serving sets
+    ("Dinnerware", "Kulhad Tea Cup Set", "Set of six traditional unglazed clay kulhads for serving tea.", "Natural unglazed clay", 299, 30, "catalogue/artisan-clay-kulhad-tea-cup-set-set-of-6.svg", 1),
+    ("Dinnerware", "Terracotta Glass Set", "Set of six clay drinking glasses for water, buttermilk and other beverages.", "Terracotta", 399, 22, "catalogue/terracotta-glass-set-6-pieces.svg", 1),
+    ("Dinnerware", "Terracotta Serving Bowl Set", "Set of four clay serving bowls for snacks, sides and home-cooked dishes.", "Terracotta", 499, 16, "catalogue/terracotta-serving-bowl-set-4-pieces.svg", 0),
+    ("Dinnerware", "Clay Roti Warmer", "Lidded earthen container traditionally used to keep rotis warm at the table.", "Terracotta", 549, 12, "catalogue/clay-roti-warmer-pot.svg", 0),
+    ("Dinnerware", "Black Clay Curd Pot", "Traditional unglazed black clay pot used for setting curd at home.", "Black clay", 299, 18, "catalogue/black-clay-curd-setting-pot.svg", 0),
 
-    ("Clay Water Bottles", "Narrow-Neck Clay Bottle",
-     "Elegant narrow-neck surahi designed for dining tables and bedside use.",
-     "Porous Cooling Terracotta", 399, 15, "products/prod-narrow-bottle.jpg", 1),
-
-    ("Clay Water Bottles", "Handmade Terracotta Bottle",
-     "Artisan wheel-thrown bottle with a natural earthy finish and comfortable grip.",
-     "Natural Alluvial Clay", 449, 12, "products/prod-terracotta-bottle.jpg", 0),
-
-    ("Clay Water Bottles", "Matka Water Bottle",
-     "Compact matka-style bottle for offices and travel — keeps water fresh and cool.",
-     "Porous Cooling Terracotta", 279, 35, "products/prod-matka-bottle.jpg", 0),
-
-    # â”€â”€ Kitchenware â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Kitchenware", "Clay Bowl",
-     "Deep terracotta bowl for serving soups, dals, curries and desserts.",
-     "Burnished Red Terracotta", 199, 30, "products/prod-clay-bowl.jpg", 1),
-
-    ("Kitchenware", "Clay Plate",
-     "Flat clay plate with a raised rim for chapatis, rice dishes and snacks.",
-     "Natural Alluvial Clay", 249, 25, "products/prod-clay-plate.jpg", 0),
-
-    ("Kitchenware", "Clay Cup",
-     "Hand-thrown kulhad-style cup that enhances the aroma of chai and coffee.",
-     "Natural Alluvial Clay", 149, 50, "products/prod-clay-cup.jpg", 1),
-
-    ("Kitchenware", "Clay Serving Dish",
-     "Wide serving dish for presenting dals, sabzis and salads at the table.",
-     "Burnished Red Terracotta", 349, 18, "products/prod-clay-serving-dish.jpg", 0),
-
-    ("Kitchenware", "Clay Kadai",
-     "Seasoned clay kadai for slow-simmered curries with even, gentle heat distribution.",
-     "Seasoned Cooking Terracotta", 699, 12, "products/prod-clay-kadai.jpg", 0),
-
-    # â”€â”€ Home Decor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Home Decor", "Decorative Clay Showpiece",
-     "Hand-crafted terracotta showpiece that adds a warm, earthy character to any room.",
-     "Burnished Red Terracotta", 549, 15, "products/prod-showpiece.jpg", 1),
-
-    ("Home Decor", "Terracotta Wall Hanging",
-     "Handmade clay wall panel with traditional motifs — ideal for living rooms and corridors.",
-     "Fine Kiln-Fired Terracotta", 899, 8, "products/prod-wall-hanging.jpg", 1),
-
-    ("Home Decor", "Clay Sculpture",
-     "Artisan clay sculpture capturing traditional Indian folk art in earthy terracotta.",
-     "Pure Riverbank Clay", 749, 6, "products/prod-clay-sculpture.jpg", 0),
-
-    ("Home Decor", "Decorative Urli",
-     "Wide clay urli bowl for floating flowers and candles — perfect for entrances and tables.",
-     "Burnished Red Terracotta", 649, 10, "products/prod-decorative-urli.jpg", 0),
-
-    ("Home Decor", "Handmade Clay Figurine",
-     "Delicate hand-moulded clay figurine with natural earthy finish for shelves and displays.",
-     "Fine Kiln-Fired Terracotta", 449, 14, "products/prod-clay-figurine.jpg", 0),
-
-    # â”€â”€ Planters & Garden Pots â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Planters & Garden Pots", "Round Clay Planter",
-     "Breathable round terracotta planter — perfect for herbs, succulents and flowering plants.",
-     "Natural Alluvial Clay", 299, 30, "products/prod-round-planter.jpg", 1),
-
-    ("Planters & Garden Pots", "Hanging Clay Pot",
-     "Lightweight hanging clay pot with drainage hole — ideal for balconies and verandahs.",
-     "Fine Kiln-Fired Terracotta", 349, 20, "products/prod-hanging-pot.jpg", 0),
-
-    ("Planters & Garden Pots", "Terracotta Flower Pot",
-     "Classic terracotta flower pot that promotes healthy root growth through natural aeration.",
-     "Natural Alluvial Clay", 199, 45, "products/prod-round-planter.jpg", 0),
-
-    ("Planters & Garden Pots", "Bonsai Pot",
-     "Shallow wide-mouthed clay tray perfectly proportioned for bonsai and miniature gardens.",
-     "Burnished Red Terracotta", 499, 12, "products/prod-clay-plate.jpg", 0),
-
-    ("Planters & Garden Pots", "Garden Pot Set",
-     "Set of three graduated clay pots for arranging herbs, flowers or succulents together.",
-     "Natural Alluvial Clay", 749, 10, "products/prod-garden-pot-set.jpg", 1),
-
-    # â”€â”€ Diyas & Lamps â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Diyas & Lamps", "Traditional Clay Diya",
-     "Classic hand-shaped clay oil lamp for daily puja and festive lighting.",
-     "Pure Riverbank Clay", 59, 100, "products/prod-trad-diya.jpg", 0),
-
-    ("Diyas & Lamps", "Decorative Diya Set",
-     "Set of five beautifully carved diyas for Diwali, navratri and special occasions.",
-     "Fine Kiln-Fired Terracotta", 249, 40, "products/prod-diya-set.jpg", 1),
-
-    ("Diyas & Lamps", "Terracotta Table Lamp",
-     "Handmade clay table lamp with a warm amber glow — ideal for bedrooms and study corners.",
-     "Natural Alluvial Clay", 899, 8, "products/prod-table-lamp.jpg", 1),
-
-    ("Diyas & Lamps", "Clay Oil Lamp",
-     "Deep-bowled clay oil lamp that holds enough oil for all-night burning during festivals.",
-     "Pure Riverbank Clay", 149, 55, "products/prod-oil-lamp.jpg", 0),
-
-    ("Diyas & Lamps", "Festival Diya",
-     "Pack of ten clay diyas perfect for Diwali rangoli arrangements and door decoration.",
-     "Fine Kiln-Fired Terracotta", 199, 60, "products/prod-festival-diya.jpg", 0),
-
-    # â”€â”€ Dinnerware â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Dinnerware", "Clay Dinner Plate",
-     "Full-size flat clay dinner plate for healthy, chemical-free everyday meals.",
-     "Burnished Red Terracotta", 299, 25, "products/prod-clay-plate.jpg", 1),
-
-    ("Dinnerware", "Clay Dinner Set",
-     "Complete clay dinner set with plates, bowls and cups — eco-friendly dining for four.",
-     "Natural Alluvial Clay", 1499, 8, "products/prod-clay-bowl.jpg", 1),
-
-    ("Dinnerware", "Clay Mug",
-     "Sturdy clay mug that keeps beverages warm and adds an earthy flavour to every sip.",
-     "Fine Kiln-Fired Terracotta", 199, 35, "products/prod-clay-mug.jpg", 0),
-
-    ("Dinnerware", "Clay Soup Bowl",
-     "Deep wide clay soup bowl that retains heat and enhances the natural taste of broths.",
-     "Burnished Red Terracotta", 249, 20, "products/prod-soup-bowl.jpg", 0),
-
-    ("Dinnerware", "Clay Serving Bowl",
-     "Large clay serving bowl for gravies, raita, salads and sharing dishes at the table.",
-     "Natural Alluvial Clay", 349, 18, "products/prod-dinner-set.jpg", 0),
-
-    # â”€â”€ Pooja Items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    ("Pooja Items", "Clay Ganesh Idol",
-     "Hand-moulded clay Ganesh idol — eco-friendly and fully immersible for Ganesh Chaturthi.",
-     "Fine Kiln-Fired Terracotta", 349, 20, "products/prod-clay-sculpture.jpg", 1),
-
-    ("Pooja Items", "Clay Agarbatti Stand",
-     "Simple and elegant clay incense stick holder for daily puja and meditation spaces.",
-     "Pure Riverbank Clay", 149, 40, "products/prod-agarbatti.jpg", 0),
-
-    ("Pooja Items", "Clay Samai",
-     "Traditional clay samai (oil lamp stand) with five wicks for aarti and special rituals.",
-     "Fine Kiln-Fired Terracotta", 449, 15, "products/prod-ganesh-idol.jpg", 1),
-
-    ("Pooja Items", "Clay Kalash",
-     "Sacred clay kalash with mango leaf holder for griha pravesh, weddings and daily puja.",
-     "Fine Kiln-Fired Terracotta", 599, 12, "products/prod-kalash.jpg", 0),
-
-    ("Pooja Items", "Clay Pooja Diya",
-     "Wide-mouthed deep clay diya designed for long-burning akhand jyot during festivals.",
-     "Pure Riverbank Clay", 99, 80, "products/prod-pooja-diya.jpg", 0),
+    # Pooja Items — पूजा and ceremonial clayware
+    ("Pooja Items", "Traditional Clay Kalash", "Traditional clay kalash used in puja, festivals and auspicious ceremonies.", "Natural clay", 249, 25, "catalogue/traditional-kalash-shaped-puja-pot.svg", 1),
+    ("Pooja Items", "Wedding Kalash Set", "Pair of decorative clay kalash pots for wedding and housewarming rituals.", "Fired terracotta", 499, 12, "catalogue/wedding-kalash-set-2-pieces.svg", 0),
+    ("Pooja Items", "Akhand Jyot Deepak", "Traditional deep clay lamp designed for a steady devotional flame.", "Fired terracotta", 199, 30, "catalogue/akhand-jyot-deepak.svg", 1),
+    ("Pooja Items", "Elephant Motif Diya Pair", "Pair of decorative clay diyas with elephant motifs for festive puja decor.", "Terracotta", 249, 18, "catalogue/elephant-motif-diya-pair.svg", 0),
+    ("Pooja Items", "Clay Havan Kund", "Small traditional clay fire vessel for havan and other ceremonial rituals.", "Fired clay", 399, 12, "catalogue/p-havan-kund.svg", 0),
 ]
 
 print(f"\nSeeding {len(PRODUCTS)} products...")

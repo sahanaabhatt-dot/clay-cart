@@ -58,6 +58,30 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     </div>
   </div>
+  <div class="stat-card accent-dark">
+    <div>
+      <div class="stat-card-label">Registered Customers</div>
+      <div class="stat-card-value">{{ stats.total_customers }}</div>
+      <span class="stat-card-sub">Customer accounts</span>
+    </div>
+    <div class="stat-icon" aria-hidden="true">👥</div>
+  </div>
+  <div class="stat-card accent-dark">
+    <div>
+      <div class="stat-card-label">Paid Revenue</div>
+      <div class="stat-card-value">₹{{ "{:,.2f}".format(stats.paid_revenue) }}</div>
+      <span class="stat-card-sub">Confirmed payments</span>
+    </div>
+    <div class="stat-icon" aria-hidden="true">₹</div>
+  </div>
+  <div class="stat-card accent-olive">
+    <div>
+      <div class="stat-card-label">Pending Reviews</div>
+      <div class="stat-card-value">{{ stats.pending_reviews }}</div>
+      <a href="{{ url_for('admin.reviews') }}" class="stat-card-sub">Review submissions →</a>
+    </div>
+    <div class="stat-icon" aria-hidden="true">★</div>
+  </div>
 </div>
 
 <!-- Visual Analytics Charts (Pure SVG / CSS / JS, driven by live template data) -->
@@ -104,8 +128,9 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>Order ID</th>
+            <th>Order</th>
             <th>Customer</th>
+            <th>Payment</th>
             <th>Amount</th>
             <th>Status</th>
           </tr>
@@ -113,14 +138,18 @@
         <tbody>
           {% for order in recent_orders %}
           <tr>
-            <td><strong>#CC-{{ "%05d"|format(order.id) }}</strong></td>
+            <td><strong>#{{ order.order_number or ("CC-%05d"|format(order.id)) }}</strong></td>
             <td>{{ order.customer_name }}</td>
+            <td>
+              <div style="font-size:0.82rem;font-weight:600;">{{ order.payment_method|payment_method_label }}</div>
+              <small style="color:var(--color-dark-muted);">{{ order.payment_status|payment_status_label }}</small>
+            </td>
             <td><strong>₹{{ "%.2f"|format(order.total_amount) }}</strong></td>
-            <td><span class="status-pill status-{{ order.order_status|lower }}">{{ order.order_status }}</span></td>
+            <td><span class="status-pill status-{{ order.order_status|lower }}">{{ order.order_status|order_status_label }}</span></td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="4" style="text-align:center; padding: 26px; color: var(--color-dark-muted);">No orders placed yet.</td>
+            <td colspan="5" style="text-align:center; padding: 26px; color: var(--color-dark-muted);">No orders placed yet.</td>
           </tr>
           {% endfor %}
         </tbody>

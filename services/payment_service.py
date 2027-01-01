@@ -1,5 +1,4 @@
-﻿import re
-import qrcode
+import re
 from urllib.parse import quote
 
 UPI_ID_RE = re.compile(r"^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z0-9.\-]{2,32}$")
@@ -50,10 +49,15 @@ ORDER_STATUS_LABELS = {
     "Cancelled": "Cancelled",
 }
 
+PAYMENT_METHOD_LABELS = {
+    "upi_qr": "UPI",
+    "cod": "Cash on Delivery",
+}
+
 PAYMENT_STATUS_LABELS = {
     "pending": "Pending Payment",
     "verification_pending": "Verification Pending",
-    "cod_pending": "Cash on Delivery",
+    "cod_pending": "Pay on Delivery",
     "paid": "Paid",
     "failed": "Failed",
     "refunded": "Refunded",
@@ -62,7 +66,7 @@ PAYMENT_STATUS_LABELS = {
     "Paid": "Paid",
     "Failed": "Failed",
     "Refunded": "Refunded",
-    "Demo Only": "Demo Only",
+    "Demo Only": "Pending Payment",
 }
 
 
@@ -106,17 +110,12 @@ def calculate_cart_totals(items, settings: dict, discount_minor: int = 0) -> dic
     tax_minor = (taxable_minor * tax_rate_bps + 5000) // 10000 if tax_rate_bps > 0 else 0
     grand_total_minor = subtotal_minor - discount_minor + shipping_minor + tax_minor
 
-    advance_amount_minor = 0
-    remaining_amount_minor = grand_total_minor
-
     return {
         "subtotal_minor": subtotal_minor,
         "discount_minor": discount_minor,
         "shipping_minor": shipping_minor,
         "tax_minor": tax_minor,
         "grand_total_minor": grand_total_minor,
-        "advance_amount_minor": advance_amount_minor,
-        "remaining_amount_minor": remaining_amount_minor,
     }
 
 
@@ -126,42 +125,41 @@ def format_minor(amount_minor: int, currency: str = "INR") -> str:
 
 
 def build_upi_uri(order: dict, settings: dict) -> str:
-    """Build a live UPI deep-link URI from the saved order snapshot and store settings."""
+    """Build an NPCI-compatible upi://pay deep-link URI from the saved order snapshot and store settings."""
     upi_id = (settings.get("upi_id") or "").strip()
     payee_name = (settings.get("upi_payee_name") or "CLAY CART").strip()
     order_number = order.get("order_number") or f"CC-{int(order['id']):05d}"
-    tx_ref = order.get("transaction_ref") or f"TXN-{order_number}"
 
-    if order.get("payment_method") == "cod":
-        payable_minor = int(order.get("advance_amount_minor") or 0)
-    else:
-        payable_minor = int(order.get("grand_total_minor") or round(float(order.get("total_amount", 0)) * 100))
+    payable_minor = int(order.get("grand_total_minor") or round(float(order.get("total_amount", 0)) * 100))
 
     rupees = f"{payable_minor / 100:.2f}"
+    # Keep '@' unencoded in pa= for maximum compatibility across GPay, PhonePe, Paytm, and BHIM.
+    # Omit merchant-only 'tr=' so personal UPI handles (e.g. @ybl, @okaxis) do not fail validation.
     return (
         f"upi://pay?pa={quote(upi_id, safe='@._-')}"
         f"&pn={quote(payee_name)}"
         f"&am={rupees}"
         f"&cu=INR"
-        f"&tn={quote(order_number)}"
-        f"&tr={quote(tx_ref)}"
+        f"&tn={quote(f'Clay Cart {order_number}')}"
     )
 
 
 def can_advance_to_status(order: dict, target_status: str) -> tuple[bool, str | None]:
-    """Enforce transport & manufacturing gating rules."""
+    """Enforce order lifecycle and payment verification rules."""
     if target_status not in ORDER_STATUSES:
         return False, "Invalid order status."
 
     current_status = order.get("order_status")
-    if current_status == "cancelled" and target_status != "cancelled":
+    if current_status in ("cancelled", "Cancelled") and target_status != "cancelled":
         return False, "A cancelled order cannot be reopened."
+    if current_status in ("delivered", "Delivered") and target_status != "delivered":
+        return False, "A delivered order cannot be moved back or cancelled."
 
     if target_status in TRANSPORT_GATED_STATUSES:
         method = order.get("payment_method")
         p_status = order.get("payment_status")
         if method == "upi_qr" and p_status != "paid":
-            return False, "UPI QR order must be verified as 'paid' before confirming or dispatching."
+            return False, "UPI payment must be verified as paid before confirming or dispatching this order."
 
     return True, None
 
@@ -395,56 +393,60 @@ def _encode_qr_matrix(text: str) -> list[list[bool]]:
             if not reserved[r][c] and (r + c) % 2 == 0:
                 grid[r][c] = not grid[r][c]
 
-    # Write format info
+    # Write format info (ISO/IEC 18004 Section 7.9.1, MSB-first)
     fmt = _FORMAT_STRINGS_L[mask_id]
+    # Copy 1 around top-left finder: (8,0..5), (8,7), (8,8), (7,8), (5..0,8)
     for i in range(15):
-        bit = bool((fmt >> i) & 1)
+        bit = bool((fmt >> (14 - i)) & 1)
         if i < 6:
             grid[8][i] = bit
-        elif i < 8:
-            grid[8][i + 1] = bit
-        else:
-            grid[8][size - 15 + i] = bit
-
-        if i < 8:
-            grid[size - 1 - i][8] = bit
-        elif i < 9:
+        elif i == 6:
+            grid[8][7] = bit
+        elif i == 7:
+            grid[8][8] = bit
+        elif i == 8:
             grid[7][8] = bit
         else:
             grid[14 - i][8] = bit
 
+    # Copy 2 around bottom-left and top-right finders:
+    # (size-1..size-7, 8) for bits 14..8, then (8, size-8..size-1) for bits 7..0
+    for i in range(15):
+        bit = bool((fmt >> (14 - i)) & 1)
+        if i < 7:
+            grid[size - 1 - i][8] = bit
+        else:
+            grid[8][size - 15 + i] = bit
+
     return grid
 
 
-
-def generate_qr_svg(data: str, module_px: int = 8, border: int = 4) -> str:
-    """Generate a standard, high-compatibility UPI QR code as SVG."""
-    qr = qrcode.QRCode(
-        version=None,
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=module_px,
-        border=border,
-    )
-    qr.add_data(data)
-    qr.make(fit=True)
-
-    matrix = qr.get_matrix()
-    size = len(matrix)
-
-    rects = []
-    for r, row in enumerate(matrix):
-        for c, value in enumerate(row):
-            if value:
-                rects.append(
-                    f'<rect x="{c}" y="{r}" width="1" height="1"/>'
-                )
-
+def generate_qr_svg(data: str, module_px: int = 6, border: int = 4) -> str:
+    """Render a crisp, ISO-compliant inline <svg> QR code (4-module quiet zone)."""
+    matrix = _encode_qr_matrix(data)
+    n = len(matrix)
+    total = (n + border * 2) * module_px
+    # Merge adjacent dark modules per row for smaller, sharper SVG rendering.
+    paths = []
+    for r in range(n):
+        c = 0
+        while c < n:
+            if matrix[r][c]:
+                start = c
+                while c < n and matrix[r][c]:
+                    c += 1
+                x = (start + border) * module_px
+                y = (r + border) * module_px
+                w = (c - start) * module_px
+                paths.append(f"M{x},{y}h{w}v{module_px}h-{w}z")
+            else:
+                c += 1
     return (
         f'<svg class="qr-code-svg" xmlns="http://www.w3.org/2000/svg" '
-        f'viewBox="0 0 {size} {size}" width="320" height="320" '
-        f'role="img" aria-label="UPI Payment QR Code" '
-        f'shape-rendering="crispEdges">'
-        f'<rect width="{size}" height="{size}" fill="#ffffff"/>'
-        f'<g fill="#000000">{"".join(rects)}</g>'
+        f'viewBox="0 0 {total} {total}" width="240" height="240" '
+        f'shape-rendering="crispEdges" role="img" aria-label="UPI Payment QR Code" '
+        f'style="display:block;max-width:100%;height:auto;background:#ffffff;">'
+        f'<rect width="{total}" height="{total}" fill="#ffffff"/>'
+        f'<path d="{"".join(paths)}" fill="#000000"/>'
         f'</svg>'
     )

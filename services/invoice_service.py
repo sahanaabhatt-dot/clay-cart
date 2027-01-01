@@ -20,12 +20,12 @@ def generate_invoice_pdf(order: dict, order_items: list, settings: dict) -> byte
     lines: list[tuple[int, int, str, bool, int]] = []
     # (x, y, text, is_bold, font_size)
     y = 760
-    lines.append((50, y, f"{store_name} - TAX INVOICE", True, 18))
+    lines.append((50, y, f"{store_name} - INVOICE", True, 18))
     y -= 20
     lines.append((50, y, f"Invoice / Order No: {order_number}", False, 10))
     lines.append((360, y, f"Date: {str(order.get('created_at') or '')[:19]}", False, 10))
     y -= 15
-    lines.append((50, y, f"Payment Method: {'UPI QR Payment' if order.get('payment_method') == 'upi_qr' else 'Cash on Delivery'}", False, 10))
+    lines.append((50, y, f"Payment Method: {'UPI' if order.get('payment_method') == 'upi_qr' else 'Cash on Delivery'}", False, 10))
     lines.append((360, y, f"Payment Status: {str(order.get('payment_status') or '').upper()}", True, 10))
     y -= 15
     if order.get("customer_utr"):

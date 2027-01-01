@@ -5,5 +5,3 @@ python-dotenv==1.0.1
 cryptography
 gunicorn==23.0.0
 cloudinary==1.44.0
-
-qrcode==8.3.1

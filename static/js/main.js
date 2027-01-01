@@ -541,40 +541,22 @@ function initPasswordToggles() {
 
 function initPasswordStrength() {
   var passInput = document.getElementById('regPass');
-  var bar       = document.getElementById('passStrengthBar');
-  var label     = document.getElementById('passStrengthLabel');
-  if (!passInput || !bar || !label) { return; }
+  var bar = document.getElementById('passStrengthBar');
+  var label = document.getElementById('passStrengthLabel');
+  if (!passInput || !bar || !label) return;
 
-  passInput.addEventListener('input', function () {
+  function update() {
     var v = passInput.value;
-    var score = 0;
-    if (v.length >= 6) score++;
-    if (v.length >= 9) score++;
-    if (/[0-9]/.test(v)) score++;
-    if (/[^a-zA-Z0-9]/.test(v) || (/[A-Z]/.test(v) && /[a-z]/.test(v))) score++;
-
+    var score = [v.length >= 8 && v.length <= 128, /[A-Z]/.test(v), /[a-z]/.test(v), /[0-9]/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length;
     bar.className = 'pass-strength-fill';
-    if (!v.length) {
-      bar.style.width = '0%';
-      label.textContent = '';
-    } else if (score <= 1) {
-      bar.style.width = '28%';
-      bar.classList.add('strength-weak');
-      label.textContent = 'Weak';
-    } else if (score === 2) {
-      bar.style.width = '58%';
-      bar.classList.add('strength-fair');
-      label.textContent = 'Fair';
-    } else if (score === 3) {
-      bar.style.width = '82%';
-      bar.classList.add('strength-good');
-      label.textContent = 'Good';
-    } else {
-      bar.style.width = '100%';
-      bar.classList.add('strength-strong');
-      label.textContent = 'Strong';
-    }
-  });
+    if (!v) { bar.style.width = '0%'; label.textContent = ''; return; }
+    if (score <= 2) { bar.style.width = '25%'; bar.classList.add('strength-weak'); label.textContent = 'Weak'; }
+    else if (score === 3) { bar.style.width = '50%'; bar.classList.add('strength-fair'); label.textContent = 'Fair'; }
+    else if (score === 4) { bar.style.width = '75%'; bar.classList.add('strength-good'); label.textContent = 'Good'; }
+    else { bar.style.width = '100%'; bar.classList.add('strength-strong'); label.textContent = 'Strong'; }
+  }
+  passInput.addEventListener('input', update);
+  update();
 }
 
 /* ================================================================
@@ -629,8 +611,11 @@ function initFormValidations() {
       if (!/^[0-9]{10}$/.test(phone)) {
         showErr('Please enter a valid 10-digit mobile number.'); return;
       }
-      if (pass.length < 6) {
-        showErr('Password must be at least 6 characters.'); return;
+      if (pass.length < 8 || pass.length > 128) {
+        showErr('Password must be 8–128 characters long.'); return;
+      }
+      if (!/[A-Z]/.test(pass) || !/[a-z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
+        showErr('Password must include uppercase, lowercase, a number and a special character.'); return;
       }
       if (pass !== confirm) {
         showErr('Passwords do not match.'); return;

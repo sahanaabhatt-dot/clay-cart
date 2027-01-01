@@ -1,4 +1,4 @@
-﻿import os
+import os
 import secrets
 from functools import wraps
 from flask import Blueprint, Response, render_template, request, redirect, url_for, session, flash
@@ -427,8 +427,6 @@ def reject_upi_payment(order_id):
     return redirect(url_for("admin.orders"))
 
 
-
-
 @admin_bp.route("/orders/confirm-cod-collected/<int:order_id>", methods=["POST"])
 @admin_required
 def confirm_cod_collected(order_id):
@@ -453,7 +451,7 @@ def download_invoice(order_id):
         flash("Order not found.", "error")
         return redirect(url_for("admin.orders"))
     if order.get("payment_status") != "paid":
-        flash("Bill unlocks only after payment completion (payment_status = paid).", "error")
+        flash("Invoice unlocks after payment is confirmed.", "error")
         return redirect(url_for("admin.orders"))
     settings = StoreModel.get_store_settings()
     pdf_bytes = generate_invoice_pdf(order, order_items, settings)
@@ -461,7 +459,7 @@ def download_invoice(order_id):
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="MMS-Invoice-{order_number}.pdf"'},
+        headers={"Content-Disposition": f'attachment; filename="ClayCart-Invoice-{order_number}.pdf"'},
     )
 
 

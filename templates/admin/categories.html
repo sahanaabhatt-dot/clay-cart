@@ -76,7 +76,7 @@
             <td>
               <div style="display: flex; gap: 8px;">
                 <a href="{{ url_for('admin.edit_category', category_id=cat.id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                <form action="{{ url_for('admin.delete_category', category_id=cat.id) }}" method="post" onsubmit="return confirm('Delete category {{ cat.name }}?');">
+                <form action="{{ url_for('admin.delete_category', category_id=cat.id) }}" method="post" data-confirm="Delete category {{ cat.name }}?" onsubmit="return confirm(this.dataset.confirm);">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                   <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
                 </form>

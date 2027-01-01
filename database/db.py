@@ -69,9 +69,15 @@ def get_connection():
     engine = get_db_engine()
     if engine == "mysql":
         return _try_mysql_connection()
-    conn = sqlite3.connect(Config.SQLITE_PATH)
+    os.makedirs(os.path.dirname(Config.SQLITE_PATH), exist_ok=True)
+    conn = sqlite3.connect(Config.SQLITE_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 15000")
+    try:
+        conn.execute("PRAGMA journal_mode = WAL")
+    except sqlite3.Error:
+        pass
     return conn
 
 
@@ -385,14 +391,24 @@ def _ensure_review_schema(conn, engine):
 
 
 def _seed_initial_data():
-    # Seed default store payment settings (never hardcode a fake merchant UPI ID)
+    # Seed default store payment settings safely (never overwrite existing admin config)
     settings = query_one("SELECT id FROM store_settings WHERE id = %s", (1,))
     if not settings:
+        env_upi_id = (os.environ.get("UPI_ID") or "").strip()
+        env_payee = (os.environ.get("UPI_PAYEE_NAME") or "CLAY CART").strip() or "CLAY CART"
+        is_prod = os.environ.get("FLASK_ENV") == "production"
+        if env_upi_id:
+            upi_enabled, upi_id = 1, env_upi_id
+        elif not is_prod:
+            # Ready out-of-the-box for local demo / presentation; admin can update in Settings
+            upi_enabled, upi_id = 1, "claycart.demo@okaxis"
+        else:
+            upi_enabled, upi_id = 0, ""
         execute_query(
             """INSERT INTO store_settings
                (id, upi_enabled, upi_id, upi_payee_name, cod_enabled, currency, shipping_minor, tax_rate_bps)
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-            (1, 0, "", "CLAY CART", 1, "INR", 0, 0),
+            (1, upi_enabled, upi_id, env_payee, 1, "INR", 0, 0),
         )
     # Seed default admin if missing
     admin = query_one("SELECT id FROM administrators WHERE username = %s", ("admin",))
@@ -419,17 +435,36 @@ def _seed_initial_data():
             ("Aarav Sharma", "aarav@example.com", "9876543210", generate_password_hash("customer123")),
         )
 
-    # Seed canonical categories if empty
-    existing_cats = query_all("SELECT id FROM categories")
-    if not existing_cats:
-        for name, desc, img in CATEGORIES:
+    # Ensure all canonical categories exist while preserving existing IDs,
+    # products, and orders.
+    existing_cat_names = {row["name"] for row in query_all("SELECT name FROM categories")}
+    for name, desc, img in CATEGORIES:
+        if name not in existing_cat_names:
             execute_query(
                 "INSERT INTO categories (name, description, image_file) VALUES (%s, %s, %s)",
                 (name, desc, img),
             )
+        else:
+            execute_query(
+                "UPDATE categories SET description = %s, image_file = %s WHERE name = %s",
+                (desc, img, name),
+            )
 
-    # Top-up so every category carries its full canonical catalogue.
+    # Top-up and refresh the canonical customer-facing catalogue without deleting orders.
     _ensure_category_catalogue()
+
+    # Ensure every product has a corresponding inventory row (safe, non-destructive).
+    engine = get_db_engine()
+    if engine == "sqlite":
+        execute_query(
+            """INSERT OR IGNORE INTO inventory (product_id, available_stock, low_stock_threshold)
+               SELECT id, stock_quantity, 5 FROM products"""
+        )
+    else:
+        execute_query(
+            """INSERT IGNORE INTO inventory (product_id, available_stock, low_stock_threshold)
+               SELECT id, stock_quantity, 5 FROM products"""
+        )
 
 
 def _ensure_category_catalogue():
@@ -446,16 +481,53 @@ def _ensure_category_catalogue():
         if category_id is None:
             continue
 
-        existing_names = {
-            row["name"]
-            for row in query_all(
-                "SELECT name FROM products WHERE category_id = %s", (category_id,)
-            )
-        }
+        existing_rows = query_all(
+            "SELECT id, name FROM products WHERE category_id = %s", (category_id,)
+        )
+        existing_by_name = {row["name"]: row["id"] for row in existing_rows}
+        reusable_ids = [row["id"] for row in existing_rows]
+        used_ids = set()
 
         for name, description, clay_type, price, stock, image_file, featured in items:
-            if name in existing_names:
+            product_id = existing_by_name.get(name)
+            if product_id is not None:
+                used_ids.add(product_id)
+                # Refresh descriptions and image paths without changing live price or stock.
+                execute_query(
+                    """UPDATE products
+                       SET description = %s, clay_type = %s, image_url = %s, is_featured = %s
+                       WHERE id = %s""",
+                    (description, clay_type, image_file, featured, product_id),
+                )
                 continue
+
+            # Reuse an old catalogue row only when no order references it. This avoids
+            # leaving obsolete demo products visible while preserving order history.
+            for candidate_id in reusable_ids:
+                if candidate_id in used_ids:
+                    continue
+                linked_order = query_one(
+                    "SELECT id FROM order_items WHERE product_id = %s LIMIT 1", (candidate_id,)
+                )
+                if not linked_order:
+                    product_id = candidate_id
+                    break
+
+            if product_id is not None:
+                used_ids.add(product_id)
+                execute_query(
+                    """UPDATE products
+                       SET name = %s, description = %s, clay_type = %s, price = %s,
+                           stock_quantity = %s, image_url = %s, is_featured = %s
+                       WHERE id = %s""",
+                    (name, description, clay_type, price, stock, image_file, featured, product_id),
+                )
+                execute_query(
+                    "UPDATE inventory SET available_stock = %s WHERE product_id = %s",
+                    (stock, product_id),
+                )
+                continue
+
             product_id = execute_query(
                 """INSERT INTO products
                    (category_id, name, description, clay_type, price, stock_quantity, image_url, is_featured)

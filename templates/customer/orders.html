@@ -26,33 +26,33 @@
                     border-bottom:1px solid var(--color-border);">
           <div>
             <strong style="font-family:var(--font-display); font-size:1.08rem;">
-              Order #CC-{{ "%05d"|format(order.id) }}
+              Order #{{ order.order_number or ("CC-%05d"|format(order.id)) }}
             </strong>
             <span style="color:var(--color-dark-muted); font-size:0.84rem; margin-left:12px;">
-              {{ order.created_at }}
+              {{ order.created_at }} &middot; {{ order.payment_method|payment_method_label }}
             </span>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             {% if order.order_status in ['delivered', 'out_for_delivery', 'Delivered', 'Shipped'] %}
-              <span class="stock-badge stock-in">{{ order.order_status|replace('_', ' ')|title }}</span>
+              <span class="stock-badge stock-in">{{ order.order_status|order_status_label }}</span>
             {% elif order.order_status in ['cancelled', 'Cancelled'] %}
-              <span class="stock-badge stock-out">{{ order.order_status|replace('_', ' ')|title }}</span>
+              <span class="stock-badge stock-out">{{ order.order_status|order_status_label }}</span>
             {% else %}
-              <span class="stock-badge stock-low">{{ order.order_status|replace('_', ' ')|title }}</span>
+              <span class="stock-badge stock-low">{{ order.order_status|order_status_label }}</span>
             {% endif %}
             {% if order.payment_status in ['paid', 'Paid'] %}
               <span class="stock-badge stock-in">Paid</span>
             {% elif order.payment_status in ['failed', 'refunded', 'Failed', 'Refunded'] %}
-              <span class="stock-badge stock-out">{{ order.payment_status|title }}</span>
+              <span class="stock-badge stock-out">{{ order.payment_status|payment_status_label }}</span>
             {% else %}
-              <span class="stock-badge stock-low">Payment: {{ order.payment_status|replace('_', ' ')|title }}</span>
+              <span class="stock-badge stock-low">{{ order.payment_status|payment_status_label }}</span>
             {% endif %}
           </div>
         </div>
 
         <!-- Order items -->
         <div style="padding:16px 24px; border-bottom:1px solid var(--color-border);">
-          {% if order.items %}
+          {% if order['items'] %}
           <table style="width:100%; font-size:0.9rem; border-collapse:collapse;">
             <thead>
               <tr style="color:var(--color-dark-muted); font-size:0.78rem; text-transform:uppercase;
@@ -64,7 +64,7 @@
               </tr>
             </thead>
             <tbody>
-              {% for item in order.items %}
+              {% for item in order['items'] %}
               <tr style="border-bottom:1px dashed var(--color-border);">
                 <td style="padding:10px 0; font-weight:600; font-family:var(--font-display);">{{ item.product_name }}</td>
                 <td style="text-align:center; padding:10px 0; color:var(--color-dark-muted);">× {{ item.quantity }}</td>

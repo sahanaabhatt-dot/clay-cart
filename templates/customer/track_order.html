@@ -60,7 +60,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--color-border);">
         <div>
           <h2 style="font-family:var(--font-display);font-size:1.5rem;margin:0;">Order #CC-{{ "%05d"|format(order.id) }}</h2>
-          <span style="font-size:0.84rem;color:var(--color-dark-muted);">Placed on {{ order.created_at }} · {{ order.payment_method }}</span>
+          <span style="font-size:0.84rem;color:var(--color-dark-muted);">Placed on {{ order.created_at }} · {{ order.payment_method|payment_method_label }}</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <span class="stock-badge {% if order.order_status == 'Cancelled' %}stock-out{% elif order.order_status in ['Shipped','Delivered','Processing'] %}stock-in{% else %}stock-low{% endif %}">{{ order.order_status }}</span>

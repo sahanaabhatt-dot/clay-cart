@@ -23,7 +23,7 @@
       <span class="top-bar-dot" aria-hidden="true">•</span>
       <span class="top-bar-item">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-        100% Natural Terracotta &amp; Clay
+        Pure Natural Terracotta &amp; Clay
       </span>
       <span class="top-bar-dot top-bar-hide-sm" aria-hidden="true">•</span>
       <span class="top-bar-item top-bar-hide-sm">
@@ -60,6 +60,10 @@
             <a href="{{ url_for('customer.account') }}" class="btn btn-secondary btn-sm btn-block">My Account</a>
             <a href="{{ url_for('customer.my_orders') }}" class="btn btn-primary btn-sm btn-block">My Orders</a>
             <a href="{{ url_for('customer.wishlist') }}" class="btn btn-secondary btn-sm btn-block">My Wishlist</a>
+            <form method="post" action="{{ url_for('customer.logout') }}" style="width:100%;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-danger-outline btn-sm btn-block">Logout</button>
+            </form>
           {% else %}
             <a href="{{ url_for('customer.login') }}" class="btn btn-secondary btn-sm btn-block">Login</a>
             <a href="{{ url_for('customer.register') }}" class="btn btn-primary btn-sm btn-block">Register</a>
@@ -101,10 +105,13 @@
                 Shopping Cart
               </a>
               <div class="account-menu-divider"></div>
-              <a href="{{ url_for('customer.logout') }}" class="account-menu-danger">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                Logout
-              </a>
+              <form method="post" action="{{ url_for('customer.logout') }}" class="account-logout-form" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="account-menu-danger" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;background:none;border:none;font:inherit;font-size:0.9rem;font-weight:600;color:var(--color-danger);cursor:pointer;text-align:left;border-radius:8px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  Logout
+                </button>
+              </form>
             {% else %}
               <div class="account-menu-header">
                 <strong>Welcome to Clay Cart</strong>
@@ -190,7 +197,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-3-3-4-2-7"/><path d="M9 12c-2 1-3 3-3 5 0 3 3 5 6 5s6-2 6-5c0-2-1-4-3-5"/></svg>
           </span>
           <div>
-            <strong>100% Handcrafted</strong>
+            <strong>Handcrafted</strong>
             <span>Shaped on the potter's wheel</span>
           </div>
         </div>
@@ -235,7 +242,7 @@
             <span>CLAY CART</span>
           </a>
           <p class="footer-tagline">
-            Celebrating India's timeless kumhar artistry. Every vessel is wheel-thrown, sun-dried, and kiln-fired using 100% natural river clay.
+            Celebrating India's timeless kumhar artistry. Every vessel is wheel-thrown, sun-dried, and kiln-fired using pure natural river clay.
           </p>
           <div class="social-links">
             <a href="#contact-us" class="social-pill" aria-label="Instagram" title="Instagram">
@@ -288,7 +295,7 @@
             <li><a href="{{ url_for('customer.home') }}#about">Our Craft Story</a></li>
             <li><a href="{{ url_for('customer.home') }}#contact-us">Contact Us</a></li>
             <li><a href="{{ url_for('customer.track_order') }}">Track Order</a></li>
-            <li><a href="{{ url_for('customer.shop') }}">100% Lead-Free Clay</a></li>
+            <li><a href="{{ url_for('customer.shop') }}">Lead-Free Clay</a></li>
             <li><a href="{{ url_for('customer.shop') }}">Eco-Friendly Packaging</a></li>
           </ul>
         </div>
